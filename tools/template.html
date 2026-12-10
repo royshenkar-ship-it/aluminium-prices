@@ -1,53 +1,56 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>__TITLE__</title>
-<meta name="claude:search" content="Daily aluminium price board: LME cash and 3-month, SHFE futures and China spot, in US dollars, shekels or yuan, with period averages, charts and a daily table. Large tap targets for phone use.">
+<meta name="claude:search" content="Daily aluminium price board: LME cash and 3-month, SHFE futures and China spot, in US dollars, shekels or yuan, with a market summary, period averages, charts and a daily table, in English or Hebrew. Large tap targets for phone use.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b5d63">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="__SHORT__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Heebo:wght@400;600;800&display=swap">
 <style>
-/* VOICE work: the price board a metals buyer checks on the phone each morning
+/* VOICE work: the price board a metals buyer or seller checks on the phone each morning
    IDEA a trading-desk price board: three big figures, clear up/down, everything else one tap away
-   PICTURE three large price cards; the chart and tables sit behind big buttons
-   COLOUR white ground, ink, deep teal lead; red = backwardation and price up (bad for a buyer), green = down
-   TYPE Libre Franklin 800 for figures and titles, 400/600 for text
-   LAYOUT phone first: slim sticky bar with the currency switch, cards stacked, 2-column button grid */
+   PICTURE three large price cards; summary, charts and tables sit behind big buttons
+   COLOUR white ground, ink, deep teal lead; red = backwardation and price up (bad for a buyer), green = down, amber = old data
+   TYPE Libre Franklin 800 for figures and titles (Heebo for Hebrew), 400/600 for text
+   LAYOUT phone first: slim sticky bar with language and currency switch, cards stacked, button grid */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1316);--ink:light-dark(#13171c,#eef2f3);--mut:light-dark(#5d6672,#97a4aa);--line:light-dark(#e1e6e9,#22313a);--card:light-dark(#f5f8f9,#121d22);--teal:light-dark(#0b5d63,#4fc1c9);--tint:light-dark(#e3f1f2,#123238);--red:light-dark(#c0132f,#ff6b81);--grn:light-dark(#18794e,#4cd07a);--amb:light-dark(#a86200,#f0b44c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:18px/1.5 "Libre Franklin",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 "Libre Franklin","Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html[lang=he] body{font-family:"Heebo","Libre Franklin",system-ui,-apple-system,Arial,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 .wrap{max-width:980px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.up{color:var(--red)}.dn{color:var(--grn)}.mut{color:var(--mut)}.red{color:var(--red)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.up{color:var(--red)}.dn{color:var(--grn)}.mut{color:var(--mut)}.red{color:var(--red)}.old{color:var(--amb);font-weight:600}
 </style>
 </head>
 <body>
 <style>
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
-.bar-in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar-in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:10px}
 .brand{flex:1}
-.brand h1{margin:0;font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.brand h1{margin:0;font-size:23px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .brand p{margin:3px 0 0;font-size:14px;color:var(--mut);line-height:1.3}
 .seg{display:flex;border:2px solid var(--teal);border-radius:12px;overflow:hidden;flex:none}
-.seg button{width:50px;height:46px;border:0;background:transparent;font-size:21px;font-weight:800}
+.seg button{width:46px;height:46px;border:0;background:transparent;font-size:20px;font-weight:800}
 .seg button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
 .seg button:disabled{opacity:.3;cursor:default}
+.lang{flex:none;height:46px;min-width:46px;padding:0 8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;font-weight:800}
 </style>
 <header class="bar"><div class="bar-in">
-  <div class="brand"><h1>__H1__</h1><p id="asof">Loading prices</p></div>
+  <div class="brand"><h1 data-t="title">Aluminium prices</h1><p id="asof"></p></div>
+  <button class="lang" id="lang" aria-label="Language">עב</button>
   <div class="seg" role="group" aria-label="Currency">
-    <button id="c-USD" data-c="USD" aria-pressed="true" aria-label="US dollars">$</button><button id="c-ILS" data-c="ILS" aria-pressed="false" aria-label="Shekels">₪</button><button id="c-CNY" data-c="CNY" aria-pressed="false" aria-label="Yuan">¥</button>
+    <button id="c-USD" data-c="USD" aria-pressed="true">$</button><button id="c-ILS" data-c="ILS" aria-pressed="false">₪</button><button id="c-CNY" data-c="CNY" aria-pressed="false">¥</button>
   </div>
 </div></header>
 
@@ -62,11 +65,11 @@ button{cursor:pointer}
 .err{color:var(--red);min-height:1.5em;margin-top:12px}
 </style>
 <section id="lock" class="lock" hidden>
-  <h2>Klil internal</h2>
-  <p class="mut">Enter the password you received from Roy.</p>
-  <form id="lockf"><input id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password">
-  <label><input id="rem" type="checkbox" checked> Remember on this device</label>
-  <button class="go" type="submit">Open</button></form>
+  <h2 data-t="lockT">Klil internal</h2>
+  <p class="mut" data-t="lockP">Enter the password you received from Roy.</p>
+  <form id="lockf"><input id="pw" type="password" autocomplete="current-password" aria-label="Password">
+  <label><input id="rem" type="checkbox" checked> <span data-t="lockRem">Remember on this device</span></label>
+  <button class="go" type="submit" data-t="lockGo">Open</button></form>
   <p id="lockerr" class="err"></p>
 </section>
 <!--/INT-->
@@ -75,7 +78,7 @@ button{cursor:pointer}
 <style>
 .view{padding-top:18px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;text-align:left;width:100%;display:block;color:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;text-align:start;width:100%;display:block;color:inherit}
 .tap{cursor:pointer;transition:transform .12s}
 .tap:active{transform:scale(.985)}
 .card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -85,22 +88,27 @@ button{cursor:pointer}
 .card .val{font-size:clamp(42px,12vw,56px);font-weight:800;line-height:1.02;letter-spacing:-.03em;margin:12px 0 6px}
 .card .chg{font-size:19px;font-weight:600}
 .card .chg small{font-weight:400;color:var(--mut);font-size:16px}
+.card .wm{font-size:15px;color:var(--mut);margin-top:2px}
+.card .wm b{font-weight:600}
 .card .sub{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:17px;display:grid;gap:6px}
 .card .sub div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card.int{border-color:var(--amb)}
 .hint{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--teal);background:var(--tint);border-radius:20px;padding:4px 10px;margin-top:10px}
 .bk{border:0;background:none;padding:6px 0;font-size:18px;font-weight:800;color:var(--red);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .bkv{font-weight:800;color:var(--red)}
 .minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:14px}
-.mini{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--bg);text-align:left;width:100%;color:inherit}
+.mini{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--bg);text-align:start;width:100%;color:inherit;display:block}
 .mini h3{margin:0;font-size:16px;font-weight:600;color:var(--mut)}
-.mini .v{font-size:30px;font-weight:800;margin-top:2px;letter-spacing:-.02em}
+.mini .v{font-size:28px;font-weight:800;margin-top:2px;letter-spacing:-.02em}
 .mini .s{font-size:15px;color:var(--mut)}
-.mini.int{border-color:var(--amb)}
+.mini .rows{display:grid;gap:2px;margin-top:6px;font-size:17px}
+.mini .rows div{display:flex;justify-content:space-between;gap:10px}
 .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
-.big{min-height:76px;border:2px solid var(--line);border-radius:18px;background:var(--bg);font-size:19px;font-weight:800;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;line-height:1.2;color:var(--ink)}
+.big{min-height:76px;border:2px solid var(--line);border-radius:18px;background:var(--bg);font-size:19px;font-weight:800;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:start;line-height:1.2;color:var(--ink)}
 .big svg{flex:none;width:28px;height:28px;stroke:var(--teal);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .big:active{background:var(--tint)}
 .big.int svg{stroke:var(--amb)}
+.big.lead{border-color:var(--teal);background:var(--tint)}
 @media(max-width:400px){.menu{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-home">
@@ -116,18 +124,19 @@ button{cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .chip{height:46px;padding:0 16px;border-radius:23px;border:2px solid var(--line);background:var(--bg);font-size:16px;font-weight:600}
 .chip[aria-pressed=true]{border-color:var(--teal);background:var(--teal);color:var(--bg)}
-.fig{position:relative;height:min(60vh,420px);min-height:300px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-top:6px}
+.fig{position:relative;height:min(60vh,420px);min-height:300px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-top:6px;direction:ltr}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .fig svg text{font-size:13px;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px}
-.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.14);display:none;z-index:2;max-width:250px;line-height:1.45}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.14);display:none;z-index:2;max-width:260px;line-height:1.45}
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:16px}
-.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
 .note{font-size:15px;color:var(--mut);margin:10px 0 0}
+h4.sec{font-size:20px;margin:26px 0 8px;letter-spacing:-.01em}
 .sel{width:100%;height:60px;border:2px solid var(--line);border-radius:16px;background:var(--card);font-size:19px;font-weight:600;padding:0 16px}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;font-size:17px}
-th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;white-space:normal}
+th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+th:first-child,td:first-child{text-align:start;white-space:normal}
 th{font-size:14px;color:var(--mut);font-weight:600}
 tr.grp td{padding-top:22px;font-weight:800;border-bottom:2px solid var(--line)}
 .bars .row{display:grid;grid-template-columns:4.6em minmax(0,1fr) 5em;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -136,60 +145,75 @@ tr.grp td{padding-top:22px;font-weight:800;border-bottom:2px solid var(--line)}
 .sig{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .sig li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-radius:16px;font-size:18px}
 .dot{width:14px;height:14px;border-radius:50%;margin-top:6px}
+.mkt{display:grid;gap:12px}
+.mkt section{border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.mkt h3{margin:0 0 6px;font-size:16px;color:var(--mut);font-weight:600}
+.mkt p{margin:0;font-size:18px;line-height:1.5}
+.mkt p+p{margin-top:6px}
 dl.help dt{font-weight:800;font-size:19px;margin-top:18px}
 dl.help dd{margin:4px 0 0}
-.warn{border-left:4px solid var(--amb);background:var(--card);border-radius:8px;padding:10px 14px;font-size:16px;margin:0 0 14px}
+.warn{border-inline-start:4px solid var(--amb);background:var(--card);border-radius:8px;padding:10px 14px;font-size:16px;margin:0 0 14px}
 footer{margin-top:32px;font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px;line-height:1.5}
 @media(max-width:600px){table{font-size:15px}th,td{padding:9px 5px}}
 </style>
+<section class="view" id="v-mkt" hidden>
+  <div class="top"><button class="back" data-go="" data-t="back">← Back</button><h2 data-t="mkt">Market today</h2></div>
+  <div class="mkt" id="mktl"></div>
+  <p class="note" data-t="mktNote">Facts from the latest prices, written automatically. Not advice.</p>
+</section>
+
 <section class="view" id="v-charts" hidden>
-  <div class="top"><button class="back" data-go="">← Back</button><h2>Charts</h2></div>
+  <div class="top"><button class="back" data-go="" data-t="back">← Back</button><h2 data-t="charts">Charts</h2></div>
   <div class="chips" id="ser"></div>
   <div class="chips" id="rng"></div>
   <div class="fig"><svg id="chart" role="img" aria-label="Price chart"></svg><div class="tip" id="tip"></div></div>
   <div class="legend" id="leg"></div>
-  <p class="note">China prices include 13% VAT unless "Without VAT" is on. Touch the chart to read a day.</p>
+  <p class="note" data-t="chartNote">China prices include 13% VAT unless "Without VAT" is on. Touch the chart to read a day.</p>
 </section>
 
 <section class="view" id="v-avg" hidden>
-  <div class="top"><button class="back" data-go="">← Back</button><h2>Averages</h2></div>
+  <div class="top"><button class="back" data-go="" data-t="back">← Back</button><h2 data-t="avg">Averages</h2></div>
   <select class="sel" id="per" aria-label="Period"></select>
   <p class="note" id="pernote"></p>
   <div class="scroll"><table id="avgt"></table></div>
 </section>
 
 <section class="view" id="v-spread" hidden>
-  <div class="top"><button class="back" data-go="">← Back</button><h2>China vs LME</h2></div>
-  <p class="note" style="margin:0 0 8px">SHFE (incl. 13% VAT) minus LME cash, monthly average. Higher = Chinese metal dearer than London.</p>
+  <div class="top"><button class="back" data-go="" data-t="back">← Back</button><h2 data-t="spread">China vs LME</h2></div>
+  <p class="note" style="margin:0 0 8px" data-t="spreadNote">SHFE (incl. 13% VAT) minus LME cash, monthly average. Higher = Chinese metal dearer than London.</p>
   <div class="bars" id="sbars"></div>
   <div class="scroll" style="margin-top:18px"><table id="spt"></table></div>
 </section>
 
 <section class="view" id="v-daily" hidden>
-  <div class="top"><button class="back" data-go="">← Back</button><h2>Daily prices</h2></div>
+  <div class="top"><button class="back" data-go="" data-t="back">← Back</button><h2 data-t="daily">Daily prices</h2></div>
   <div class="scroll"><table id="dayt"></table></div>
-  <button class="chip" id="more" style="width:100%;margin-top:14px;height:56px">Show 30 more days</button>
+  <button class="chip" id="more" style="width:100%;margin-top:14px;height:56px" data-t="more">Show 30 more days</button>
 </section>
 
 <!--INT-->
 <section class="view" id="v-prem" hidden>
-  <div class="top"><button class="back" data-go="">← Back</button><h2>Rotterdam premiums</h2></div>
-  <p class="warn">Argus data - Klil internal use only. Do not forward.</p>
+  <div class="top"><button class="back" data-go="" data-t="back">← Back</button><h2 data-t="prem">Rotterdam premiums</h2></div>
+  <p class="warn" data-t="warn">Argus data - Klil internal use only. Do not forward.</p>
   <p class="note" id="premnote" style="margin:0 0 6px"></p>
   <div class="scroll"><table id="premt"></table></div>
-  <div class="fig" style="margin-top:16px"><svg id="pchart" role="img" aria-label="Premiums chart"></svg><div class="tip" id="ptip"></div></div>
+  <h4 class="sec" data-t="trendT">Billet all-in Rotterdam vs LME cash</h4>
+  <div class="fig"><svg id="bchart" role="img" aria-label="Billet all-in chart"></svg><div class="tip" id="btip"></div></div>
+  <div class="legend" id="bleg"></div>
+  <h4 class="sec" data-t="premT">Premiums over LME, weekly</h4>
+  <div class="fig"><svg id="pchart" role="img" aria-label="Premiums chart"></svg><div class="tip" id="ptip"></div></div>
   <div class="legend" id="pleg"></div>
 </section>
 
 <section class="view" id="v-sig" hidden>
-  <div class="top"><button class="back" data-go="">← Back</button><h2>Today's signals</h2></div>
-  <p class="note" style="margin:0 0 12px">Green = good for Klil as a buyer, red = bad, amber = watch.</p>
+  <div class="top"><button class="back" data-go="" data-t="back">← Back</button><h2 data-t="sig">Today's signals</h2></div>
+  <p class="note" style="margin:0 0 12px" data-t="sigNote">Green = good for Klil as a buyer, red = bad, amber = watch.</p>
   <ul class="sig" id="sigl"></ul>
 </section>
 <!--/INT-->
 
 <section class="view" id="v-help" hidden>
-  <div class="top"><button class="back" data-go="">← Back</button><h2>How to read this</h2></div>
+  <div class="top"><button class="back" data-go="" data-t="back">← Back</button><h2 data-t="help">How to read this</h2></div>
   <dl class="help" id="helpl"></dl>
 </section>
 
@@ -203,6 +227,58 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
+// ---------- words, English and Hebrew ----------
+const W={en:{title:'Aluminium prices',perT:'Per tonne',back:'← Back',mkt:'Market today',charts:'Charts',avg:'Averages',spread:'China vs LME',daily:'Daily prices',help:'How to read this',more:'Show 30 more days',
+  lmeCash:'LME cash',lme3:'LME 3-month',lmeWho:'London Metal Exchange',tap3:'⇄ Tap for 3-month',tapCash:'⇄ Tap for cash',m3:'3-month',cash:'Cash',backw:'Backwardation',tapAmt:'tap for amount',avg5:'5-day average',
+  shfeWho:'Shanghai futures · incl. 13% VAT',noVat:'Without VAT',contract:'Contract',spot:'China spot',spotWho:'Changjiang A00 · incl. 13% VAT',premSHFE:'Premium over SHFE',
+  vs:'vs',week:'Week',month:'Month',old:'not updated',fx:'Exchange rate · prices in',USD:'US dollars',ILS:'Shekels',CNY:'Yuan',tapCur:'⇄ Tap: $ → ₪ → ¥',
+  cvl:'China vs LME (SHFE incl. VAT)',noVatS:'without VAT',lastM:'Last month average',lmeShort:'LME cash',shfeIncl:'SHFE incl. VAT',spotIncl:'China spot incl. VAT',tapAvg:'Tap for all averages',
+  mktNote:'Facts from the latest prices, written automatically. Not advice.',chartNote:'China prices include 13% VAT unless "Without VAT" is on. Touch the chart to read a day.',
+  spreadNote:'SHFE (incl. 13% VAT) minus LME cash, monthly average. Higher = Chinese metal dearer than London.',
+  r1:'1 month',r3:'3 months',r6:'6 months',ry:'This year',chipNoVat:'Without VAT',
+  price:'Price',aAvg:'Average',aLo:'Low',aHi:'High',gLon:'London',gChina:'China (incl. 13% VAT)',gChinaX:'China without VAT',gCvl:'China vs LME',gFx:'Exchange rates',
+  c3:'Cash minus 3-month',spotPrem:'Spot premium over SHFE',incl:'Incl. VAT',usdIls:'$1 in ₪',usdCny:'$1 in ¥',
+  p5:'Last 5 trading days',p20:'Last 20 trading days',pTm:'This month',pLm:'Last month',pTq:'This quarter',pYtd:'Year to date',
+  perNote:(a,b,l,s)=>`${a} to ${b} · ${l} LME days, ${s} SHFE days. Averages use only days with a price.`,noPer:'No prices in this period.',
+  mth:'Month',gap:'Gap',gapX:'Gap ex-VAT',date:'Date',china:'China',updated:'Updated',sources:'Sources',info:'For information only.',
+  /*INT*/lockT:'Klil internal',lockP:'Enter the password you received from Roy.',lockRem:'Remember on this device',lockGo:'Open',lockChk:'Checking...',lockBad:'Wrong password. Try again.',/*/INT*/
+  /*INT*/prem:'Rotterdam premiums',sig:"Today's signals",warn:'Argus data - Klil internal use only. Do not forward.',trendT:'Billet all-in Rotterdam vs LME cash',premT:'Premiums over LME, weekly',
+  sigNote:'Green = good for Klil as a buyer, red = bad, amber = watch.',billet:'Billet all-in',billetWho:'LME cash + Argus billet premium (mid)',rdam:'Rotterdam',de:'Germany',it:'Italy',premOf:'Premium',weekOf:'week of',
+  gArg:'Argus premiums over LME (mid of range)',weeks:'weeks',noArg:'No Argus assessment in this period.',allIn:'All-in billet Rotterdam (LME cash + premium)',
+  pk:['Ingot P1020 duty-unpaid Rotterdam','Ingot P1020 duty-paid Rotterdam','Billet 6063 Rotterdam','Billet delivered Germany','Billet delivered Italy'],range:'Range',change:'Change',allInS:'All-in',noChg:'no change',
+  premNote:(w,l)=>`Week of ${w} · per tonne over LME. All-in = LME cash (${l}) + mid premium.`,allInRd:'Billet all-in Rotterdam',/*/INT*/
+  },
+ he:{title:'מחירי אלומיניום',perT:'לטון',back:'חזרה →',mkt:'תמונת שוק',charts:'גרפים',avg:'ממוצעים',spread:'סין מול LME',daily:'מחירים יומיים',help:'איך לקרוא',more:'הצג 30 ימים נוספים',
+  lmeCash:'LME מזומן',lme3:'LME 3 חודשים',lmeWho:'בורסת המתכות של לונדון',tap3:'⇄ הקש ל-3 חודשים',tapCash:'⇄ הקש למזומן',m3:'3 חודשים',cash:'מזומן',backw:'בקוורדיישן',tapAmt:'הקש לסכום',avg5:'ממוצע 5 ימים',
+  shfeWho:'חוזים עתידיים שנגחאי · כולל 13% מע"מ',noVat:'ללא מע"מ',contract:'חוזה',spot:'ספוט סין',spotWho:'Changjiang A00 · כולל 13% מע"מ',premSHFE:'פרמיה מעל SHFE',
+  vs:'לעומת',week:'שבוע',month:'חודש',old:'לא עודכן',fx:'שער חליפין · מחירים ב',USD:'דולרים',ILS:'שקלים',CNY:'יואן',tapCur:'⇄ הקש להחלפת מטבע',
+  cvl:'סין מול LME (SHFE כולל מע"מ)',noVatS:'ללא מע"מ',lastM:'ממוצע חודש קודם',lmeShort:'LME מזומן',shfeIncl:'SHFE כולל מע"מ',spotIncl:'ספוט סין כולל מע"מ',tapAvg:'הקש לכל הממוצעים',
+  mktNote:'עובדות מהמחירים האחרונים, נכתב אוטומטית. אינו המלצה.',chartNote:'מחירי סין כוללים 13% מע"מ, אלא אם נבחר "ללא מע"מ". גע בגרף כדי לראות יום.',
+  spreadNote:'SHFE (כולל 13% מע"מ) פחות LME מזומן, ממוצע חודשי. גבוה יותר = מתכת בסין יקרה יותר מבלונדון.',
+  r1:'חודש',r3:'3 חודשים',r6:'חצי שנה',ry:'השנה',chipNoVat:'ללא מע"מ',
+  price:'מחיר',aAvg:'ממוצע',aLo:'נמוך',aHi:'גבוה',gLon:'לונדון',gChina:'סין (כולל 13% מע"מ)',gChinaX:'סין ללא מע"מ',gCvl:'סין מול LME',gFx:'שערי חליפין',
+  c3:'מזומן פחות 3 חודשים',spotPrem:'פרמיית ספוט מעל SHFE',incl:'כולל מע"מ',usdIls:'$1 בשקלים',usdCny:'$1 ביואן',
+  p5:'5 ימי מסחר אחרונים',p20:'20 ימי מסחר אחרונים',pTm:'החודש',pLm:'חודש קודם',pTq:'הרבעון',pYtd:'מתחילת השנה',
+  perNote:(a,b,l,s)=>`${a} עד ${b} · ${l} ימי LME, ${s} ימי SHFE. הממוצע רק על ימים עם מחיר.`,noPer:'אין מחירים בתקופה זו.',
+  mth:'חודש',gap:'פער',gapX:'פער ללא מע"מ',date:'תאריך',china:'סין',updated:'עודכן',sources:'מקורות',info:'למידע בלבד.',
+  /*INT*/lockT:'קליל - פנימי',lockP:'הזן את הסיסמה שקיבלת מראי.',lockRem:'זכור במכשיר זה',lockGo:'פתח',lockChk:'בודק...',lockBad:'סיסמה שגויה. נסה שוב.',/*/INT*/
+  /*INT*/prem:'פרמיות רוטרדם',sig:'אותות היום',warn:'נתוני Argus - לשימוש פנימי בקליל בלבד. אין להעביר.',trendT:'בילט כולל פרמיה ברוטרדם מול LME מזומן',premT:'פרמיות מעל LME, שבועי',
+  sigNote:'ירוק = טוב לקליל כקונה, אדום = רע, כתום = לשים לב.',billet:'בילט כולל פרמיה',billetWho:'LME מזומן + פרמיית בילט Argus (אמצע)',rdam:'רוטרדם',de:'גרמניה',it:'איטליה',premOf:'פרמיה',weekOf:'שבוע',
+  gArg:'פרמיות Argus מעל LME (אמצע הטווח)',weeks:'שבועות',noArg:'אין הערכת Argus בתקופה זו.',allIn:'בילט רוטרדם כולל (LME מזומן + פרמיה)',
+  pk:['מטילי P1020 ללא מכס רוטרדם','מטילי P1020 כולל מכס רוטרדם','בילט 6063 רוטרדם','בילט מסופק לגרמניה','בילט מסופק לאיטליה'],range:'טווח',change:'שינוי',allInS:'כולל',noChg:'ללא שינוי',
+  premNote:(w,l)=>`שבוע ${w} · לטון מעל LME. כולל = LME מזומן (${l}) + אמצע הפרמיה.`,allInRd:'בילט כולל ברוטרדם',/*/INT*/
+  }};
+const MONS={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],he:['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳']};
+const MONL={en:['January','February','March','April','May','June','July','August','September','October','November','December'],he:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר']};
+let lang=store.get('al_lang')==='he'?'he':'en';
+const t=k=>(W[lang][k]!==undefined?W[lang][k]:W.en[k]);
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
+  for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);
+  $('#lang').textContent=lang==='he'?'EN':'עב';$('#lang').setAttribute('aria-label',lang==='he'?'English':'עברית');
+}
+applyLang();
+
 function boot(){
   if(window.__D){start(window.__D);return}
   /*INT*/
@@ -214,12 +290,13 @@ function boot(){
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(E.iv)},key,b64(E.ct))));
   };
   $('#lock').hidden=false;
+  $('#lang').addEventListener('click',()=>{if(!$('#lock').hidden){lang=lang==='he'?'en':'he';store.set('al_lang',lang);applyLang()}});
   const saved=store.get('al_pw');
   if(saved)decrypt(saved).then(d=>{$('#lock').hidden=true;start(d)}).catch(()=>store.del('al_pw'));
   $('#lockf').addEventListener('submit',ev=>{
-    ev.preventDefault();const pw=$('#pw').value;$('#lockerr').textContent='Checking...';
+    ev.preventDefault();const pw=$('#pw').value;$('#lockerr').textContent=t('lockChk');
     decrypt(pw).then(d=>{if($('#rem').checked)store.set('al_pw',pw);$('#lock').hidden=true;start(d)})
-      .catch(()=>{$('#lockerr').textContent='Wrong password. Try again.'});
+      .catch(()=>{$('#lockerr').textContent=t('lockBad')});
   });
   /*/INT*/
 }
@@ -244,9 +321,10 @@ function start(D){
     o.spr=nn(o.shfeU)&&nn(o.lme)?o.shfeU-o.lme:null;o.sprX=nn(o.shfeX)&&nn(o.lme)?o.shfeX-o.lme:null;
     o.cjp=nn(o.cj)&&nn(o.shfe)?(o.cj-o.shfe)/o.cnyF:null}
   const rateAt=d=>{let b=days[0];for(const o of days){if(o.d<=d)b=o;else break}return b};
+  const lmeAt=d=>{let v=null;for(const o of days){if(o.d>d)break;if(nn(o.lme))v=o.lme}return v};
 
   // ---------- currency and formatting ----------
-  const CUR=['USD','ILS','CNY'],SYM={USD:'$',ILS:'₪',CNY:'¥'},NAME={USD:'US dollars',ILS:'Shekels',CNY:'Yuan'};
+  const CUR=['USD','ILS','CNY'],SYM={USD:'$',ILS:'₪',CNY:'¥'};
   let cur=store.get('al_cur');if(!CUR.includes(cur))cur='USD';
   let view='';
   const cc=()=>view==='prem'&&cur==='CNY'?'USD':cur;
@@ -254,58 +332,109 @@ function start(D){
   const n0=v=>Math.round(v).toLocaleString('en-US');
   const money=v=>v==null||isNaN(v)?'-':(v<0?'-':'')+SYM[cc()]+n0(Math.abs(v));
   const signed=v=>v==null||isNaN(v)?'-':(Math.round(v)>0?'+':Math.round(v)<0?'-':'')+SYM[cc()]+n0(Math.abs(v));
-  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const dS=d=>+d.slice(8,10)+' '+MON[+d.slice(5,7)-1],dL=d=>dS(d)+' '+d.slice(0,4);
+  const sgn=(v,s)=>(Math.round(v)>0?'+':Math.round(v)<0?'-':'')+s+n0(Math.abs(v));
+  const pc=p=>(p>0?'+':'')+p.toFixed(1)+'%';
+  const dS=d=>+d.slice(8,10)+' '+MONS[lang][+d.slice(5,7)-1],dL=d=>dS(d)+' '+d.slice(0,4);
+  const mName=m=>MONL[lang][+m.slice(5,7)-1];
   const pct=(a,b)=>(a/b-1)*100;
-  const lastOf=f=>{let i=days.length-1;while(i>=0&&!nn(f(days[i])))i--;if(i<0)return null;let j=i-1;while(j>=0&&!nn(f(days[j])))j--;return{o:days[i],p:j>=0?days[j]:null}};
+  const lastOf=f=>{let i=days.length-1;while(i>=0&&!nn(f(days[i])))i--;if(i<0)return null;let j=i-1;while(j>=0&&!nn(f(days[j])))j--;return{o:days[i],p:j>=0?days[j]:null,i}};
   const stats=(rows,get)=>{const v=rows.map(get).filter(nn);return v.length?{a:v.reduce((s,x)=>s+x,0)/v.length,lo:Math.min(...v),hi:Math.max(...v),n:v.length}:null};
-  const ICON={charts:'<path d="M3 20h18M5 16l4-5 4 3 6-8"/>',avg:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',spread:'<path d="M12 3v18M5 7h14M5 7l-3 6h6zM19 7l-3 6h6z"/>',daily:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/>',prem:'<path d="M3 17h18l-2 4H5zM6 17V9h12v8M9 9V5h6v4"/>',sig:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/>'};
+  // week = 5 trading days before; month = last value of the previous month
+  const wkmo=f=>{const v=days.filter(o=>nn(f(o)));if(v.length<2)return null;const L=v[v.length-1],w=v.length>5?v[v.length-6]:null,pm=[...v].reverse().find(o=>o.d.slice(0,7)<L.d.slice(0,7));return{L,w,pm}};
+  // stale = older than allowed days vs today's date on this device
+  const today=(()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')})();
+  const age=d=>Math.round((Date.parse(today)-Date.parse(d))/864e5);
+  const when=(d,max)=>age(d)>max?`<span class="when old">${esc(dS(d))} · ${t('old')}</span>`:`<span class="when">${esc(dS(d))}</span>`;
+  const ICON={mkt:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',charts:'<path d="M3 20h18M5 16l4-5 4 3 6-8"/>',avg:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',spread:'<path d="M12 3v18M5 7h14M5 7l-3 6h6zM19 7l-3 6h6z"/>',daily:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/>',prem:'<path d="M3 17h18l-2 4H5zM6 17V9h12v8M9 9V5h6v4"/>',sig:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/>'};
 
   // ---------- home ----------
   let lmeMode='cash',showBack=false;
   function chg(f,L){
     if(!L||!L.p)return '';
     const a=conv(f(L.o),L.o),b=conv(f(L.p),L.p),d=a-b,p=pct(a,b),c=Math.round(d)>0?'up':Math.round(d)<0?'dn':'mut';
-    return `<div class="chg ${c} num">${d>0?'▲':d<0?'▼':'='} ${esc(signed(d))} (${p>0?'+':''}${p.toFixed(1)}%) <small>vs ${esc(dS(L.p.d))}</small></div>`;
+    let h=`<div class="chg ${c}"><span class="num">${d>0?'▲':d<0?'▼':'='} ${esc(signed(d))} (${pc(p)})</span> <small>${t('vs')} ${esc(dS(L.p.d))}</small></div>`;
+    const X=wkmo(f);
+    if(X){const part=(lab,o)=>{if(!o)return '';const q=pct(conv(f(X.L),X.L),conv(f(o),o));return `${lab} <b class="num ${q>0.05?'up':q<-0.05?'dn':''}">${pc(q)}</b>`};
+      h+=`<div class="wm">${[part(t('week'),X.w),part(t('month'),X.pm)].filter(Boolean).join(' · ')}</div>`}
+    return h;
   }
   const rowsHtml=a=>a.map(([k,v,c])=>`<div><span>${k}</span><span class="num ${c||''}">${esc(v)}</span></div>`).join('');
   function home(){
-    const Ll=lastOf(o=>o.lme),Ls=lastOf(o=>o.shfe),Lc=lastOf(o=>o.cj);
-    $('#asof').textContent='Per tonne · '+[Ll&&'LME '+dS(Ll.o.d),Ls&&'SHFE '+dS(Ls.o.d),Lc&&'China '+dS(Lc.o.d)].filter(Boolean).join(' · ');
-    // LME card: tap switches cash / 3-month; backwardation only when there is one
     const f=lmeMode==='cash'?o=>o.lme:o=>o.l3,L=lastOf(f);
     let lme='';
     if(L){
-      const o=L.o,bk=o.back;
-      let bkRow='';
+      const o=L.o,bk=o.back;let bkRow='';
       if(nn(bk)&&Math.round(bk)>0){
         const b5=days.filter(x=>nn(x.back)).slice(-5),a5=b5.reduce((s,x)=>s+conv(x.back,x),0)/b5.length;
-        bkRow=showBack?`<div><button class="bk" data-act="back" aria-expanded="true">Backwardation</button><span class="bkv num">${esc(signed(conv(bk,o)))}</span></div><div><span class="mut">5-day average</span><span class="bkv num">${esc(signed(a5))}</span></div>`
-                      :`<div><button class="bk" data-act="back" aria-expanded="false">Backwardation</button><span class="mut" style="font-size:15px">tap for amount</span></div>`;
+        bkRow=showBack?`<div><button class="bk" data-act="back" aria-expanded="true">${t('backw')}</button><span class="bkv num">${esc(signed(conv(bk,o)))}</span></div><div><span class="mut">${t('avg5')}</span><span class="bkv num">${esc(signed(a5))}</span></div>`
+                      :`<div><button class="bk" data-act="back" aria-expanded="false">${t('backw')}</button><span class="mut" style="font-size:15px">${t('tapAmt')}</span></div>`;
       }
-      const other=lmeMode==='cash'?['3-month',money(conv(o.l3,o))]:['Cash',money(conv(o.lme,o))];
-      lme=`<div class="card tap" role="button" tabindex="0" data-act="lme" aria-label="LME, tap to switch cash and 3-month"><div class="hd"><h3>LME ${lmeMode==='cash'?'cash':'3-month'}</h3><span class="when">${esc(dS(o.d))}</span></div>
-        <div class="who">London Metal Exchange</div><div class="val num">${esc(money(conv(f(o),o)))}</div>${chg(f,L)}
-        <div class="sub">${rowsHtml([other])}${bkRow}</div><span class="hint">⇄ Tap for ${lmeMode==='cash'?'3-month':'cash'}</span></div>`;
+      const other=lmeMode==='cash'?[t('m3'),money(conv(o.l3,o))]:[t('cash'),money(conv(o.lme,o))];
+      lme=`<div class="card tap" role="button" tabindex="0" data-act="lme"><div class="hd"><h3>${lmeMode==='cash'?t('lmeCash'):t('lme3')}</h3>${when(o.d,4)}</div>
+        <div class="who">${t('lmeWho')}</div><div class="val num">${esc(money(conv(f(o),o)))}</div>${chg(f,L)}
+        <div class="sub">${rowsHtml([other])}${bkRow}</div><span class="hint">${lmeMode==='cash'?t('tap3'):t('tapCash')}</span></div>`;
     }
-    const simple=(t,who,f,sub)=>{const L=lastOf(f);if(!L)return '';return `<article class="card"><div class="hd"><h3>${t}</h3><span class="when">${esc(dS(L.o.d))}</span></div><div class="who">${who}</div><div class="val num">${esc(money(conv(f(L.o),L.o)))}</div>${chg(f,L)}<div class="sub">${rowsHtml(sub(L.o))}</div></article>`};
+    const simple=(title,who,f,sub)=>{const L=lastOf(f);if(!L)return '';return `<article class="card"><div class="hd"><h3>${title}</h3>${when(L.o.d,4)}</div><div class="who">${who}</div><div class="val num">${esc(money(conv(f(L.o),L.o)))}</div>${chg(f,L)}<div class="sub">${rowsHtml(sub(L.o))}</div></article>`};
     const C=lastOf(o=>o.cjp);
-    $('#cards').innerHTML=lme+
-      simple('SHFE','Shanghai futures · incl. 13% VAT',o=>o.shfeU,o=>[['Without VAT',money(conv(o.shfeX,o))],['Contract',o.con?o.con.replace(/al(\d\d)(\d\d)/,(m,y,mm)=>MON[+mm-1]+' 20'+y):'-']])+
-      simple('China spot','Changjiang A00 · incl. 13% VAT',o=>o.cjU,o=>[['Without VAT',money(conv(o.cjX,o))],['Premium over SHFE'+(C&&C.o.d!==o.d?' ('+dS(C.o.d)+')':''),C?signed(conv(C.o.cjp,C.o)):'-',C&&C.o.cjp>0?'up':'']]);
-    const Lr=days[days.length-1],Lsp=lastOf(o=>o.spr);
-    const rate=cur==='USD'?`$1 = ₪${Lr.ilsF.toFixed(3)}`:cur==='ILS'?`₪${Lr.ilsF.toFixed(3)} per $`:`¥${Lr.cnyF.toFixed(4)} per $`;
-    let m=`<button class="mini" data-act="cur" aria-label="Exchange rate, tap to change currency"><h3>Exchange rate · prices in ${NAME[cur]}</h3><div class="v num">${rate}</div><div class="s num">$1 = ¥${Lr.cnyF.toFixed(4)} · ¥1 = ₪${(Lr.ilsF/Lr.cnyF).toFixed(3)}</div><span class="hint">⇄ Tap: $ → ₪ → ¥</span></button>`;
-    if(Lsp)m+=`<div class="mini"><h3>China vs LME (SHFE incl. VAT)</h3><div class="v num">${esc(signed(conv(Lsp.o.spr,Lsp.o)))}</div><div class="s">${esc(dS(Lsp.o.d))} · without VAT ${esc(signed(conv(Lsp.o.sprX,Lsp.o)))}</div></div>`;
+    let cards=lme+
+      simple('SHFE',t('shfeWho'),o=>o.shfeU,o=>[[t('noVat'),money(conv(o.shfeX,o))],[t('contract'),o.con?o.con.replace(/al(\d\d)(\d\d)/,(m,y,mm)=>MONS[lang][+mm-1]+' 20'+y):'-']])+
+      simple(t('spot'),t('spotWho'),o=>o.cjU,o=>[[t('noVat'),money(conv(o.cjX,o))],[t('premSHFE')+(C&&C.o.d!==o.d?' ('+dS(C.o.d)+')':''),C?signed(conv(C.o.cjp,C.o)):'-',C&&C.o.cjp>0?'up':'']]);
     /*INT*/
-    if(INT){const P=D.prem[D.prem.length-1],o=rateAt(P.date),k=cur==='CNY'?'USD':cur,cv=v=>k==='USD'?v:v*o.ilsF,s=SYM[k];
-      m+=`<button class="mini int" data-act="go" data-go="prem"><h3>Billet premium Rotterdam (Argus)</h3><div class="v num">${s}${n0(cv(P.billet_rdam_low))}-${n0(cv(P.billet_rdam_high))}</div><div class="s">week of ${esc(dS(P.date))} · over LME</div></button>`}
+    if(INT){const P=D.prem[D.prem.length-1],l=lastOf(o=>o.lme);
+      if(l){const o=l.o,k=cur==='CNY'?'USD':cur,cv=v=>k==='USD'?v:v*o.ilsF,s=SYM[k],mid=a=>(P[a+'_low']+P[a+'_high'])/2,ai=a=>s+n0(cv(o.lme+mid(a)));
+        cards+=`<article class="card int"><div class="hd"><h3>${t('billet')} · ${t('rdam')}</h3>${when(P.date,9)}</div><div class="who">${t('billetWho')}</div>
+          <div class="val num">${esc(ai('billet_rdam'))}</div>
+          <div class="wm">LME <span class="num">${s}${n0(cv(o.lme))}</span> + ${t('premOf')} <span class="num">${s}${n0(cv(P.billet_rdam_low))}-${n0(cv(P.billet_rdam_high))}</span> · ${t('weekOf')} ${esc(dS(P.date))}</div>
+          <div class="sub">${rowsHtml([[t('de'),ai('billet_de')],[t('it'),ai('billet_it')]])}</div></article>`}}
     /*/INT*/
+    $('#cards').innerHTML=cards;
+    const Lr=days[days.length-1],Lsp=lastOf(o=>o.spr);
+    const rate=cur==='USD'?`$1 = ₪${Lr.ilsF.toFixed(3)}`:cur==='ILS'?`₪${Lr.ilsF.toFixed(3)} / $1`:`¥${Lr.cnyF.toFixed(4)} / $1`;
+    let m=`<div class="mini tap" role="button" tabindex="0" data-act="cur"><h3>${t('fx')}${lang==='he'?'':' '}${t(cur)}</h3><div class="v num">${rate}</div><div class="s num">$1 = ¥${Lr.cnyF.toFixed(4)} · ¥1 = ₪${(Lr.ilsF/Lr.cnyF).toFixed(3)}</div><span class="hint">${t('tapCur')}</span></div>`;
+    const lm=(()=>{const last=days[days.length-1].d.slice(0,7),pms=[...new Set(days.map(o=>o.d.slice(0,7)))].filter(x=>x<last);return pms[pms.length-1]})();
+    if(lm){const r=days.filter(o=>o.d.startsWith(lm)),a=g=>{const s=stats(r,o=>conv(g(o),o));return s?money(s.a):'-'};
+      m+=`<div class="mini tap" role="button" tabindex="0" data-act="lastm" data-m="${lm}"><h3>${t('lastM')} · ${mName(lm)}</h3><div class="rows">${rowsHtml([[t('lmeShort'),a(o=>o.lme)],[t('shfeIncl'),a(o=>o.shfeU)],[t('spotIncl'),a(o=>o.cjU)]])}</div><span class="hint">${t('tapAvg')}</span></div>`}
+    if(Lsp)m+=`<div class="mini"><h3>${t('cvl')}</h3><div class="v num">${esc(signed(conv(Lsp.o.spr,Lsp.o)))}</div><div class="s">${esc(dS(Lsp.o.d))} · ${t('noVatS')} <span class="num">${esc(signed(conv(Lsp.o.sprX,Lsp.o)))}</span></div></div>`;
     $('#minis').innerHTML=m;
-    const items=[['charts','Charts'],['avg','Averages'],['spread','China vs LME'],['daily','Daily prices']];
-    /*INT*/if(INT)items.push(['prem','Rotterdam premiums','int'],['sig',"Today's signals",'int']);/*/INT*/
-    items.push(['help','How to read this']);
-    $('#menu').innerHTML=items.map(([k,t,c])=>`<button class="big ${c||''}" data-go="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${esc(t)}</span></button>`).join('');
+    const items=[['mkt',t('mkt'),'lead'],['charts',t('charts')],['avg',t('avg')],['spread',t('spread')],['daily',t('daily')]];
+    /*INT*/if(INT)items.push(['prem',t('prem'),'int'],['sig',t('sig'),'int']);/*/INT*/
+    items.push(['help',t('help')]);
+    $('#menu').innerHTML=items.map(([k,tx,c])=>`<button class="big ${c||''}" data-go="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${esc(tx)}</span></button>`).join('');
+  }
+
+  // ---------- market today ----------
+  function market(){
+    const S=[],he=lang==='he',d=v=>pc(v);
+    const L=lastOf(o=>o.lme);
+    if(L){const o=L.o,X=wkmo(o2=>o2.lme),dd=L.p?pct(o.lme,L.p.lme):null,w=X&&X.w?pct(o.lme,X.w.lme):null,mm=X&&X.pm?pct(o.lme,X.pm.lme):null;
+      const parts=[dd!=null&&(he?`<span class="num">${d(dd)}</span> ביום`:`<span class="num">${d(dd)}</span> on the day`),w!=null&&(he?`<span class="num">${d(w)}</span> בשבוע`:`<span class="num">${d(w)}</span> on the week`),mm!=null&&(he?`<span class="num">${d(mm)}</span> מסוף ${mName(X.pm.d)}`:`<span class="num">${d(mm)}</span> since end of ${mName(X.pm.d)}`)].filter(Boolean).join(', ');
+      const p1=he?`LME מזומן <b class="num">$${n0(o.lme)}</b> (${dS(o.d)}): ${parts}.`:`LME cash <b class="num">$${n0(o.lme)}</b> (${dS(o.d)}): ${parts}.`;
+      let p2='';
+      if(nn(o.back)){const b5=days.filter(x=>nn(x.back)).slice(-5),a5=b5.reduce((s,x)=>s+x.back,0)/b5.length;
+        p2=o.back>0?(he?`<span class="red">השוק בבקוורדיישן</span>: מזומן <span class="num red">$${n0(o.back)}</span> מעל 3 חודשים (ממוצע 5 ימים <span class="num">$${n0(a5)}</span>). מתכת קרובה צפופה.`:`<span class="red">LME is in backwardation</span>: cash <span class="num red">$${n0(o.back)}</span> over 3-month (5-day average <span class="num">$${n0(a5)}</span>). Nearby metal is tight.`)
+                  :(he?`השוק בקונטנגו: מזומן <span class="num">$${n0(-o.back)}</span> מתחת ל-3 חודשים.`:`LME is in contango: cash <span class="num">$${n0(-o.back)}</span> under 3-month.`)}
+      S.push(['London',p1+(p2?'</p><p>'+p2:'')])}
+    const Ls=lastOf(o=>o.shfe),Lc=lastOf(o=>o.cj);
+    if(Ls){const o=Ls.o,X=wkmo(x=>x.shfe),dd=Ls.p?pct(o.shfe,Ls.p.shfe):null,mm=X&&X.pm?pct(o.shfe,X.pm.shfe):null;
+      let p=he?`SHFE <b class="num">¥${n0(o.shfe)}</b> (${dS(o.d)}, כולל מע"מ = <span class="num">$${n0(o.shfeU)}</span>): ${dd!=null?'<span class="num">'+d(dd)+'</span> ביום':''}${mm!=null?', <span class="num">'+d(mm)+'</span> מסוף '+mName(X.pm.d):''}.`
+                 :`SHFE <b class="num">¥${n0(o.shfe)}</b> (${dS(o.d)}, incl. VAT = <span class="num">$${n0(o.shfeU)}</span>): ${dd!=null?'<span class="num">'+d(dd)+'</span> on the day':''}${mm!=null?', <span class="num">'+d(mm)+'</span> since end of '+mName(X.pm.d):''}.`;
+      if(Lc){const c=Lc.o,C=lastOf(x=>x.cjp);p+=he?`</p><p>ספוט סין <b class="num">¥${n0(c.cj)}</b> (${dS(c.d)})${C?`, <span class="num">¥${n0(Math.abs(C.o.cj-C.o.shfe))}</span> ${C.o.cj>=C.o.shfe?'מעל ':'מתחת ל-'}SHFE`:''}.`:`</p><p>China spot <b class="num">¥${n0(c.cj)}</b> (${dS(c.d)})${C?`, <span class="num">¥${n0(Math.abs(C.o.cj-C.o.shfe))}</span> ${C.o.cj>=C.o.shfe?'over':'under'} SHFE`:''}.`}
+      const sp=days.filter(x=>nn(x.spr)).slice(-20);
+      if(sp.length>5){const a=sp.reduce((s,x)=>s+x.spr,0)/sp.length,l=sp[sp.length-1];p+=he?`</p><p>סין מול LME (כולל מע"מ): <b class="num">${sgn(l.spr,'$')}</b>, ממוצע 20 ימים <span class="num">${sgn(a,'$')}</span>.`:`</p><p>China vs LME (incl. VAT): <b class="num">${sgn(l.spr,'$')}</b>, 20-day average <span class="num">${sgn(a,'$')}</span>.`}
+      S.push(['China',p])}
+    const I=days.filter(o=>nn(o.ils));
+    if(I.length){const l=I[I.length-1],pm=[...I].reverse().find(o=>o.d.slice(0,7)<l.d.slice(0,7)),q=pm?pct(l.ils,pm.ils):null;
+      S.push(['FX',he?`$1 = <b class="num">₪${l.ils.toFixed(3)}</b> (${dS(l.d)})${q!=null?`, ${q>0?'הדולר התחזק':'הדולר נחלש'} ב-<span class="num">${Math.abs(q).toFixed(1)}%</span> מסוף ${mName(pm.d)}`:''}. $1 = <span class="num">¥${l.cnyF.toFixed(4)}</span>.`
+                     :`$1 = <b class="num">₪${l.ils.toFixed(3)}</b> (${dS(l.d)})${q!=null?`, dollar ${q>0?'up':'down'} <span class="num">${Math.abs(q).toFixed(1)}%</span> since end of ${mName(pm.d)}`:''}. $1 = <span class="num">¥${l.cnyF.toFixed(4)}</span>.`])}
+    /*INT*/
+    if(INT){const P=D.prem,Lp=P[P.length-1],Qp=P[P.length-2],l=lastOf(o=>o.lme);
+      if(l&&Lp){const mid=(Lp.billet_rdam_low+Lp.billet_rdam_high)/2,ch=Qp?mid-(Qp.billet_rdam_low+Qp.billet_rdam_high)/2:null;
+        S.push(['Billet',he?`בילט כולל ברוטרדם <b class="num">$${n0(l.o.lme+mid)}</b> (LME <span class="num">$${n0(l.o.lme)}</span> + פרמיה <span class="num">$${n0(Lp.billet_rdam_low)}-${n0(Lp.billet_rdam_high)}</span>, Argus ${dS(Lp.date)})${ch!=null?`. הפרמיה ${ch===0?'ללא שינוי':(ch<0?'ירדה':'עלתה')+' ב-<span class="num">$'+n0(Math.abs(ch))+'</span>'} לעומת השבוע הקודם`:''}.`
+                         :`Billet all-in Rotterdam <b class="num">$${n0(l.o.lme+mid)}</b> (LME <span class="num">$${n0(l.o.lme)}</span> + premium <span class="num">$${n0(Lp.billet_rdam_low)}-${n0(Lp.billet_rdam_high)}</span>, Argus ${dS(Lp.date)})${ch!=null?`. Premium ${ch===0?'unchanged':(ch<0?'down':'up')+' <span class="num">$'+n0(Math.abs(ch))+'</span>'} on the previous week`:''}.`])}}
+    /*/INT*/
+    const H={London:he?'לונדון':'London',China:he?'סין':'China',FX:he?'מטבע':'Currency'};
+    /*INT*/H.Billet=he?'בילט':'Billet';/*/INT*/
+    $('#mktl').innerHTML=S.map(([k,p])=>`<section><h3>${H[k]}</h3><p>${p}</p></section>`).join('');
   }
 
   // ---------- line chart ----------
@@ -316,7 +445,7 @@ function start(D){
       const m={l:W<520?54:70,r:16,t:16,b:30};
       const pts=series.map(s=>rows.map((o,i)=>[i,s.get(o)]).filter(p=>nn(p[1])));
       const all=pts.flat().map(p=>p[1]);
-      if(!all.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No data for this choice</text>`;return}
+      if(!all.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">-</text>`;return}
       let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.08||Math.abs(hi)*.05||1;lo-=pad;hi+=pad;
       const x=i=>m.l+(rows.length<2?0:i*(W-m.l-m.r)/(rows.length-1)),y=v=>m.t+(hi-v)*(H-m.t-m.b)/(hi-lo);
       const st=niceStep((hi-lo)/(H<340?3:5));let g='';
@@ -334,18 +463,20 @@ function start(D){
     };
     draw();return draw;
   }
+  const axisFmt=(v,ax)=>ax&&Math.abs(v)>=10000?SYM[cc()]+(v/1000).toFixed(1).replace(/\.0$/,'')+'k':money(v);
 
   // ---------- charts ----------
-  const S={lme:{n:'LME cash',c:'#0b5d63',f:o=>o.lme},l3:{n:'LME 3-month',c:'#7fb3b7',f:o=>o.l3},shfe:{n:'SHFE',c:'#c0132f',f:o=>o.shfeU,fx:o=>o.shfeX},cj:{n:'China spot',c:'#d07b00',f:o=>o.cjU,fx:o=>o.cjX}};
+  const SER={lme:{k:'lmeCash',c:'#0b5d63',f:o=>o.lme},l3:{k:'lme3',c:'#7fb3b7',f:o=>o.l3},shfe:{n:'SHFE',c:'#c0132f',f:o=>o.shfeU,fx:o=>o.shfeX},cj:{k:'spot',c:'#d07b00',f:o=>o.cjU,fx:o=>o.cjX}};
+  const sName=s=>s.k?t(s.k):s.n;
   let selS=new Set(['lme','shfe','cj']),rng='3M',exv=false,chartDraw=null;
-  const RNG={'1M':[22,'1 month'],'3M':[66,'3 months'],'6M':[130,'6 months'],'YTD':[9999,'This year']};
+  const RNG={'1M':[22,'r1'],'3M':[66,'r3'],'6M':[130,'r6'],'YTD':[9999,'ry']};
   function charts(){
-    $('#ser').innerHTML=Object.entries(S).map(([k,s])=>`<button class="chip" data-s="${k}" aria-pressed="${selS.has(k)}">${esc(s.n)}</button>`).join('')+`<button class="chip" data-x="1" aria-pressed="${exv}">Without VAT</button>`;
-    $('#rng').innerHTML=Object.entries(RNG).map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${rng===k}">${v[1]}</button>`).join('');
+    $('#ser').innerHTML=Object.entries(SER).map(([k,s])=>`<button class="chip" data-s="${k}" aria-pressed="${selS.has(k)}">${esc(sName(s))}</button>`).join('')+`<button class="chip" data-x="1" aria-pressed="${exv}">${t('chipNoVat')}</button>`;
+    $('#rng').innerHTML=Object.entries(RNG).map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${rng===k}">${t(v[1])}</button>`).join('');
     const yr=days[days.length-1].d.slice(0,4),rows=rng==='YTD'?days.filter(o=>o.d.startsWith(yr)):days.slice(-RNG[rng][0]);
-    const ser=Object.entries(S).filter(([k])=>selS.has(k)).map(([k,s])=>({n:s.n+(exv&&s.fx?' ex-VAT':''),c:s.c,get:o=>conv((exv&&s.fx?s.fx:s.f)(o),o)}));
+    const ser=Object.entries(SER).filter(([k])=>selS.has(k)).map(([k,s])=>({n:sName(s)+(exv&&s.fx?' · '+t('noVatS'):''),c:s.c,get:o=>conv((exv&&s.fx?s.fx:s.f)(o),o)}));
     $('#leg').innerHTML=ser.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('');
-    chartDraw=lineChart($('#chart'),$('#tip'),rows,ser,(v,ax)=>ax&&Math.abs(v)>=10000?SYM[cc()]+(v/1000).toFixed(1).replace(/\.0$/,'')+'k':money(v));
+    chartDraw=lineChart($('#chart'),$('#tip'),rows,ser,axisFmt);
   }
   $('#ser').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)exv=!exv;else{const k=b.dataset.s;if(selS.has(k)){if(selS.size>1)selS.delete(k)}else selS.add(k)}charts()});
   $('#rng').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rng=b.dataset.r;charts()}});
@@ -354,36 +485,35 @@ function start(D){
   function periods(){
     const last=days[days.length-1].d,y=last.slice(0,4),mo=last.slice(0,7),mm=+last.slice(5,7),q=Math.floor((mm-1)/3);
     const pm=mm===1?(y-1)+'-12':y+'-'+String(mm-1).padStart(2,'0'),inQ=(d,qq)=>d.startsWith(y)&&Math.floor((+d.slice(5,7)-1)/3)===qq;
-    const P=[{k:'l5',t:'Last 5 trading days',n:5},{k:'l20',t:'Last 20 trading days',n:20},{k:'tm',t:'This month ('+MON[mm-1]+')',f:o=>o.d.startsWith(mo)},{k:'lm',t:'Last month ('+MON[+pm.slice(5)-1]+')',f:o=>o.d.startsWith(pm)},{k:'tq',t:'This quarter (Q'+(q+1)+')',f:o=>inQ(o.d,q)},{k:'ytd',t:'Year to date '+y,f:o=>o.d.startsWith(y)}];
-    for(const m of [...new Set(days.map(o=>o.d.slice(0,7)))].reverse())P.push({k:'m'+m,t:MON[+m.slice(5)-1]+' '+m.slice(0,4),f:o=>o.d.startsWith(m)});
+    const P=[{k:'l5',t:t('p5'),n:5},{k:'l20',t:t('p20'),n:20},{k:'tm',t:t('pTm')+' ('+mName(mo)+')',f:o=>o.d.startsWith(mo)},{k:'lm',t:t('pLm')+' ('+mName(pm)+')',f:o=>o.d.startsWith(pm)},{k:'tq',t:t('pTq')+' (Q'+(q+1)+')',f:o=>inQ(o.d,q)},{k:'ytd',t:t('pYtd')+' '+y,f:o=>o.d.startsWith(y)}];
+    for(const m of [...new Set(days.map(o=>o.d.slice(0,7)))].reverse())P.push({k:'m'+m,t:mName(m)+' '+m.slice(0,4),f:o=>o.d.startsWith(m)});
     for(let qq=3;qq>=0;qq--)if(days.some(o=>inQ(o.d,qq)))P.push({k:'q'+qq,t:'Q'+(qq+1)+' '+y,f:o=>inQ(o.d,qq)});
     return P;
   }
-  const PER=periods();let perK=store.get('al_per')||'tm';
-  const trow=(t,s,fmt)=>`<tr><td>${t}</td>${s?`<td class="num"><b>${esc(fmt(s.a))}</b></td><td class="num">${esc(fmt(s.lo))}</td><td class="num">${esc(fmt(s.hi))}</td>`:'<td>-</td><td></td><td></td>'}</tr>`;
+  let perK=store.get('al_per')||'tm';
+  const trow=(tt,s,fmt)=>`<tr><td>${tt}</td>${s?`<td class="num"><b>${esc(fmt(s.a))}</b></td><td class="num">${esc(fmt(s.lo))}</td><td class="num">${esc(fmt(s.hi))}</td>`:'<td>-</td><td></td><td></td>'}</tr>`;
   function avg(){
-    if(!PER.find(p=>p.k===perK))perK='tm';
+    const PER=periods();if(!PER.find(p=>p.k===perK))perK='tm';
     $('#per').innerHTML=PER.map(p=>`<option value="${p.k}" ${p.k===perK?'selected':''}>${esc(p.t)}</option>`).join('');
     const p=PER.find(x=>x.k===perK),rows=p.n?days.filter(o=>nn(o.lme)||nn(o.shfe)).slice(-p.n):days.filter(p.f);
-    if(!rows.length){$('#avgt').innerHTML='';$('#pernote').textContent='No prices in this period.';return}
-    const nl=rows.filter(o=>nn(o.lme)).length,ns=rows.filter(o=>nn(o.shfe)).length;
-    $('#pernote').textContent=`${dL(rows[0].d)} to ${dL(rows[rows.length-1].d)} · ${nl} LME days, ${ns} SHFE days. Averages use only days with a price.`;
-    const G=(t)=>`<tr class="grp"><td colspan="4">${t}</td></tr>`,M=(t,g)=>trow(t,stats(rows,o=>conv(g(o),o)),money),Sg=(t,g)=>trow(t,stats(rows,o=>conv(g(o),o)),signed);
-    let h=`<thead><tr><th>Price</th><th>Average</th><th>Low</th><th>High</th></tr></thead><tbody>`+
-      G('London')+M('LME cash',o=>o.lme)+M('LME 3-month',o=>o.l3)+Sg('Cash minus 3-month',o=>o.back)+
-      G('China (incl. 13% VAT)')+M('SHFE',o=>o.shfeU)+M('China spot',o=>o.cjU)+Sg('Spot premium over SHFE',o=>o.cjp)+
-      G('China without VAT')+M('SHFE',o=>o.shfeX)+M('China spot',o=>o.cjX)+
-      G('China vs LME')+Sg('Incl. VAT',o=>o.spr)+Sg('Without VAT',o=>o.sprX)+
-      G('Exchange rates')+trow('$1 in ₪',stats(rows,o=>o.ils),v=>v.toFixed(3))+trow('$1 in ¥',stats(rows,o=>o.cny),v=>v.toFixed(4));
+    if(!rows.length){$('#avgt').innerHTML='';$('#pernote').textContent=t('noPer');return}
+    $('#pernote').textContent=t('perNote')(dL(rows[0].d),dL(rows[rows.length-1].d),rows.filter(o=>nn(o.lme)).length,rows.filter(o=>nn(o.shfe)).length);
+    const G=x=>`<tr class="grp"><td colspan="4">${x}</td></tr>`,M=(x,g)=>trow(x,stats(rows,o=>conv(g(o),o)),money),Sg=(x,g)=>trow(x,stats(rows,o=>conv(g(o),o)),signed);
+    let h=`<thead><tr><th>${t('price')}</th><th>${t('aAvg')}</th><th>${t('aLo')}</th><th>${t('aHi')}</th></tr></thead><tbody>`+
+      G(t('gLon'))+M(t('lmeCash'),o=>o.lme)+M(t('lme3'),o=>o.l3)+Sg(t('c3'),o=>o.back)+
+      G(t('gChina'))+M('SHFE',o=>o.shfeU)+M(t('spot'),o=>o.cjU)+Sg(t('spotPrem'),o=>o.cjp)+
+      G(t('gChinaX'))+M('SHFE',o=>o.shfeX)+M(t('spot'),o=>o.cjX)+
+      G(t('gCvl'))+Sg(t('incl'),o=>o.spr)+Sg(t('noVat'),o=>o.sprX)+
+      G(t('gFx'))+trow(t('usdIls'),stats(rows,o=>o.ils),v=>v.toFixed(3))+trow(t('usdCny'),stats(rows,o=>o.cny),v=>v.toFixed(4));
     /*INT*/
     if(INT){
       const pr=D.prem.filter(r=>rows[0].d<=r.date&&r.date<=rows[rows.length-1].d),k=cur==='CNY'?'USD':cur,s=SYM[k];
       const cv=(v,d)=>k==='USD'?v:v*rateAt(d).ilsF,f=v=>s+n0(v);
-      h+=G('Argus premiums over LME (mid of range)'+(pr.length?' · '+pr.length+' weeks':''));
-      if(!pr.length)h+=`<tr><td colspan="4" class="mut">No Argus assessment in this period.</td></tr>`;
+      h+=G(t('gArg')+(pr.length?' · '+pr.length+' '+t('weeks'):''));
+      if(!pr.length)h+=`<tr><td colspan="4" class="mut">${t('noArg')}</td></tr>`;
       else{const la=stats(rows,o=>k==='USD'?o.lme:o.lme*o.ilsF);
-        for(const [t,key] of PK){const st=stats(pr,r=>cv((r[key+'_low']+r[key+'_high'])/2,r.date));h+=trow(t,st,f);
-          if(key==='billet_rdam'&&la)h+=`<tr><td>All-in billet Rotterdam (LME cash + premium)</td><td class="num"><b>${esc(f(la.a+st.a))}</b></td><td></td><td></td></tr>`}}
+        PKEYS.forEach((key,i)=>{const st=stats(pr,r=>cv((r[key+'_low']+r[key+'_high'])/2,r.date));h+=trow(t('pk')[i],st,f);
+          if(key==='billet_rdam'&&la)h+=`<tr><td>${t('allIn')}</td><td class="num"><b>${esc(f(la.a+st.a))}</b></td><td></td><td></td></tr>`})}
     }
     /*/INT*/
     $('#avgt').innerHTML=h+'</tbody>';
@@ -393,16 +523,16 @@ function start(D){
   // ---------- China vs LME ----------
   function spread(){
     const R=[...new Set(days.map(o=>o.d.slice(0,7)))].map(m=>{const r=days.filter(o=>o.d.startsWith(m));return{m,l:stats(r,o=>conv(o.lme,o)),s:stats(r,o=>conv(o.shfeU,o)),p:stats(r,o=>conv(o.spr,o)),x:stats(r,o=>conv(o.sprX,o))}}).filter(r=>r.p).reverse();
-    const mx=Math.max(...R.map(r=>Math.abs(r.p.a)))||1,lab=m=>MON[+m.slice(5)-1]+' '+m.slice(2,4);
-    $('#sbars').innerHTML=R.map(r=>`<div class="row"><span>${esc(lab(r.m))}</span><div class="trk"><div class="fil" style="width:${(Math.abs(r.p.a)/mx*100).toFixed(1)}%;${r.p.a<0?'background:var(--grn)':''}"></div></div><span class="num" style="text-align:right">${esc(signed(r.p.a))}</span></div>`).join('');
-    $('#spt').innerHTML=`<thead><tr><th>Month</th><th>LME cash</th><th>SHFE</th><th>Gap</th><th>Gap ex-VAT</th></tr></thead><tbody>`+R.map(r=>`<tr><td>${esc(lab(r.m))}</td><td class="num">${esc(money(r.l&&r.l.a))}</td><td class="num">${esc(money(r.s.a))}</td><td class="num"><b>${esc(signed(r.p.a))}</b></td><td class="num">${esc(signed(r.x&&r.x.a))}</td></tr>`).join('')+'</tbody>';
+    const mx=Math.max(...R.map(r=>Math.abs(r.p.a)))||1,lab=m=>MONS[lang][+m.slice(5)-1]+' '+m.slice(2,4);
+    $('#sbars').innerHTML=R.map(r=>`<div class="row"><span>${esc(lab(r.m))}</span><div class="trk"><div class="fil" style="width:${(Math.abs(r.p.a)/mx*100).toFixed(1)}%;${r.p.a<0?'background:var(--grn)':''}"></div></div><span class="num" style="text-align:end">${esc(signed(r.p.a))}</span></div>`).join('');
+    $('#spt').innerHTML=`<thead><tr><th>${t('mth')}</th><th>${t('lmeCash')}</th><th>SHFE</th><th>${t('gap')}</th><th>${t('gapX')}</th></tr></thead><tbody>`+R.map(r=>`<tr><td>${esc(lab(r.m))}</td><td class="num">${esc(money(r.l&&r.l.a))}</td><td class="num">${esc(money(r.s.a))}</td><td class="num"><b>${esc(signed(r.p.a))}</b></td><td class="num">${esc(signed(r.x&&r.x.a))}</td></tr>`).join('')+'</tbody>';
   }
 
   // ---------- daily ----------
   let nDay=30;
   function daily(){
     const rows=days.slice().reverse().slice(0,nDay),M=v=>nn(v)?money(v):'-';
-    $('#dayt').innerHTML=`<thead><tr><th>Date</th><th>LME cash</th><th>LME 3M</th><th>SHFE</th><th>China</th><th>$/₪</th><th>$/¥</th></tr></thead><tbody>`+
+    $('#dayt').innerHTML=`<thead><tr><th>${t('date')}</th><th>${t('lmeCash')}</th><th>LME 3M</th><th>SHFE</th><th>${t('china')}</th><th>$/₪</th><th>$/¥</th></tr></thead><tbody>`+
       rows.map(o=>`<tr><td class="num">${esc(dS(o.d))}</td><td class="num"><b>${esc(M(conv(o.lme,o)))}</b></td><td class="num">${esc(M(conv(o.l3,o)))}</td><td class="num">${esc(M(conv(o.shfeU,o)))}</td><td class="num">${esc(M(conv(o.cjU,o)))}</td><td class="num">${nn(o.ils)?o.ils.toFixed(3):'-'}</td><td class="num">${nn(o.cny)?o.cny.toFixed(4):'-'}</td></tr>`).join('')+'</tbody>';
     $('#more').hidden=nDay>=days.length;
   }
@@ -410,70 +540,94 @@ function start(D){
 
   /*INT*/
   // ---------- Rotterdam premiums (internal) ----------
-  const PK=[['Ingot P1020 duty-unpaid Rotterdam','dup'],['Ingot P1020 duty-paid Rotterdam','dp'],['Billet 6063 Rotterdam','billet_rdam'],['Billet delivered Germany','billet_de'],['Billet delivered Italy','billet_it']];
-  let premDraw=null;
+  const PKEYS=['dup','dp','billet_rdam','billet_de','billet_it'];
+  let premDraw=null,billDraw=null;
   function prem(){
     const P=D.prem,L=P[P.length-1],Q=P[P.length-2],o=rateAt(L.date),lme=lastOf(x=>x.lme);
-    $('#premnote').textContent='Week of '+dL(L.date)+' · US$ or ₪ per tonne over LME. All-in = LME cash ('+(lme?dS(lme.o.d):'-')+') + mid premium.';
-    $('#premt').innerHTML=`<thead><tr><th>Premium</th><th>Range</th><th>Change</th><th>All-in</th></tr></thead><tbody>`+PK.map(([t,k])=>{
+    $('#premnote').textContent=t('premNote')(dL(L.date),lme?dS(lme.o.d):'-');
+    $('#premt').innerHTML=`<thead><tr><th>${t('premOf')}</th><th>${t('range')}</th><th>${t('change')}</th><th>${t('allInS')}</th></tr></thead><tbody>`+PKEYS.map((k,i)=>{
       const lo=L[k+'_low'],hi=L[k+'_high'],m=(lo+hi)/2,pm=Q?(Q[k+'_low']+Q[k+'_high'])/2:null,d=pm==null?null:m-pm;
-      return `<tr><td>${t}</td><td class="num"><b>${esc(money(conv(lo,o)))}-${esc(n0(conv(hi,o)))}</b></td><td class="num ${d>0?'up':d<0?'dn':'mut'}">${d==null?'-':d===0?'no change':esc(signed(conv(d,o)))}</td><td class="num">${lme?esc(money(conv(lme.o.lme+m,o))):'-'}</td></tr>`}).join('')+'</tbody>';
-    const C=['#0b5d63','#7fb3b7','#c0132f','#d07b00','#6b4fb0'],rows=P.map(r=>Object.assign({},r,{d:r.date}));
-    const ser=PK.map(([t,k],i)=>({n:t,c:C[i],get:r=>conv((r[k+'_low']+r[k+'_high'])/2,rateAt(r.d))}));
+      return `<tr><td>${t('pk')[i]}</td><td class="num"><b>${esc(money(conv(lo,o)))}-${esc(n0(conv(hi,o)))}</b></td><td class="num ${d>0?'up':d<0?'dn':'mut'}">${d==null?'-':d===0?t('noChg'):esc(signed(conv(d,o)))}</td><td class="num">${lme?esc(money(conv(lme.o.lme+m,lme.o))):'-'}</td></tr>`}).join('')+'</tbody>';
+    const rows=P.map(r=>Object.assign({},r,{d:r.date}));
+    const bser=[{n:t('allInRd'),c:'#a86200',get:r=>{const l=lmeAt(r.d);return l==null?null:conv(l+(r.billet_rdam_low+r.billet_rdam_high)/2,rateAt(r.d))}},{n:t('lmeCash'),c:'#0b5d63',get:r=>{const l=lmeAt(r.d);return l==null?null:conv(l,rateAt(r.d))}}];
+    $('#bleg').innerHTML=bser.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('');
+    billDraw=lineChart($('#bchart'),$('#btip'),rows,bser,v=>money(v));
+    const C=['#0b5d63','#7fb3b7','#c0132f','#d07b00','#6b4fb0'];
+    const ser=PKEYS.map((k,i)=>({n:t('pk')[i],c:C[i],get:r=>conv((r[k+'_low']+r[k+'_high'])/2,rateAt(r.d))}));
     $('#pleg').innerHTML=ser.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('');
     premDraw=lineChart($('#pchart'),$('#ptip'),rows,ser,v=>money(v));
   }
   // ---------- signals (internal) ----------
   function signals(){
-    const out=[],G='var(--grn)',R='var(--red)',A='var(--amb)',L=lastOf(o=>o.lme);
-    if(L){const o=L.o;if(o.back>0)out.push([R,`LME in backwardation: cash $${n0(o.back)} over 3-month (${dS(o.d)}). Metal is tight now; forward is cheaper.`]);
+    const out=[],G='var(--grn)',R='var(--red)',A='var(--amb)',L=lastOf(o=>o.lme),he=lang==='he';
+    if(L){const o=L.o;if(o.back>0)out.push([R,he?`LME בבקוורדיישן: מזומן $${n0(o.back)} מעל 3 חודשים (${dS(o.d)}). מתכת קרובה צפופה; חוזה קדימה זול יותר.`:`LME in backwardation: cash $${n0(o.back)} over 3-month (${dS(o.d)}). Metal is tight now; forward is cheaper.`]);
       const r20=days.filter(x=>nn(x.lme)).slice(-20).map(x=>x.lme);
-      if(r20.length===20){if(o.lme<=Math.min(...r20))out.push([G,`LME cash $${n0(o.lme)} is the lowest in 20 trading days.`]);if(o.lme>=Math.max(...r20))out.push([R,`LME cash $${n0(o.lme)} is the highest in 20 trading days.`])}}
-    for(const [t,f] of [['LME cash',o=>o.lme],['SHFE',o=>o.shfe],['China spot',o=>o.cj]]){const M=lastOf(f);if(M&&M.p){const p=pct(f(M.o),f(M.p));if(Math.abs(p)>=1.5)out.push([p<0?G:R,`${t} moved ${p>0?'+':''}${p.toFixed(1)}% on ${dS(M.o.d)}.`])}}
-    const C=lastOf(o=>o.cjp);if(C){const v=C.o.cj-C.o.shfe;out.push([v>0?A:G,`China spot is ¥${n0(Math.abs(v))} ${v>=0?'over':'under'} SHFE futures (${dS(C.o.d)}).`])}
+      if(r20.length===20){if(o.lme<=Math.min(...r20))out.push([G,he?`LME מזומן $${n0(o.lme)} - הנמוך ביותר ב-20 ימי מסחר.`:`LME cash $${n0(o.lme)} is the lowest in 20 trading days.`]);if(o.lme>=Math.max(...r20))out.push([R,he?`LME מזומן $${n0(o.lme)} - הגבוה ביותר ב-20 ימי מסחר.`:`LME cash $${n0(o.lme)} is the highest in 20 trading days.`])}}
+    for(const [nm,f] of [[t('lmeCash'),o=>o.lme],['SHFE',o=>o.shfe],[t('spot'),o=>o.cj]]){const M=lastOf(f);if(M&&M.p){const p=pct(f(M.o),f(M.p));if(Math.abs(p)>=1.5)out.push([p<0?G:R,he?`${nm} השתנה ${pc(p)} ב-${dS(M.o.d)}.`:`${nm} moved ${pc(p)} on ${dS(M.o.d)}.`])}}
+    const C=lastOf(o=>o.cjp);if(C){const v=C.o.cj-C.o.shfe;out.push([v>0?A:G,he?`ספוט סין ¥${n0(Math.abs(v))} ${v>=0?'מעל ':'מתחת ל'}חוזי SHFE (${dS(C.o.d)}).`:`China spot is ¥${n0(Math.abs(v))} ${v>=0?'over':'under'} SHFE futures (${dS(C.o.d)}).`])}
     const P=D.prem,Lp=P[P.length-1],Qp=P[P.length-2];
-    if(Qp){const d=(Lp.billet_rdam_low+Lp.billet_rdam_high-Qp.billet_rdam_low-Qp.billet_rdam_high)/2;out.push([d<0?G:d>0?R:A,`Billet premium Rotterdam ${d===0?'unchanged':(d<0?'down':'up')+' $'+n0(Math.abs(d))} at $${n0(Lp.billet_rdam_low)}-${n0(Lp.billet_rdam_high)} (Argus, ${dS(Lp.date)}).`])}
-    const sp=days.filter(o=>nn(o.spr)).slice(-20);if(sp.length>5){const a=sp.reduce((s,o)=>s+o.spr,0)/sp.length;out.push([A,`China vs LME gap (incl. VAT) $${n0(sp[sp.length-1].spr)}; 20-day average $${n0(a)}.`])}
-    $('#sigl').innerHTML=out.map(([c,t])=>`<li><span class="dot" style="background:${c}"></span><span>${esc(t)}</span></li>`).join('');
+    if(Qp){const d=(Lp.billet_rdam_low+Lp.billet_rdam_high-Qp.billet_rdam_low-Qp.billet_rdam_high)/2;out.push([d<0?G:d>0?R:A,he?`פרמיית בילט רוטרדם ${d===0?'ללא שינוי':(d<0?'ירדה':'עלתה')+' $'+n0(Math.abs(d))}: $${n0(Lp.billet_rdam_low)}-${n0(Lp.billet_rdam_high)} (Argus, ${dS(Lp.date)}).`:`Billet premium Rotterdam ${d===0?'unchanged':(d<0?'down':'up')+' $'+n0(Math.abs(d))} at $${n0(Lp.billet_rdam_low)}-${n0(Lp.billet_rdam_high)} (Argus, ${dS(Lp.date)}).`])}
+    const sp=days.filter(o=>nn(o.spr)).slice(-20);if(sp.length>5){const a=sp.reduce((s,o)=>s+o.spr,0)/sp.length,l=sp[sp.length-1].spr;out.push([A,he?`פער סין מול LME (כולל מע"מ) ${sgn(l,'$')}; ממוצע 20 ימים ${sgn(a,'$')}.`:`China vs LME gap (incl. VAT) ${sgn(l,'$')}; 20-day average ${sgn(a,'$')}.`])}
+    $('#sigl').innerHTML=out.map(([c,x])=>`<li><span class="dot" style="background:${c}"></span><span>${esc(x)}</span></li>`).join('');
   }
   /*/INT*/
 
   // ---------- help and footer ----------
-  const HELP=[['LME cash and 3-month','London Metal Exchange aluminium, US$ per tonne, for delivery now (cash) and in three months. Tap the LME card to switch between them.'],
-    ['Backwardation','Shown in red only when cash is above 3-month, meaning metal is tight now. Tap the word to see the amount and the 5-day average.'],
-    ['SHFE','Shanghai Futures Exchange aluminium, most-traded contract, quoted in China including 13% VAT. "Without VAT" divides by 1.13.'],
-    ['China spot (Changjiang A00)','Physical A00 aluminium price in Shanghai, the index in the Huajian contract. "Premium over SHFE" is spot minus futures.'],
-    ['China vs LME','SHFE in dollars minus LME cash. A higher gap means Chinese metal is dearer than London metal.'],
-    ['Currencies','Tap $ ₪ ¥ at the top, or the exchange-rate box. ₪ uses the Bank of Israel representative rate and ¥ the CFETS central parity of the same day.']];
-  /*INT*/if(INT)HELP.push(['Rotterdam premiums','Argus weekly assessments of what buyers pay over LME for ingot and billet in Europe, in $ or ₪. Klil internal use only.']);/*/INT*/
-  $('#helpl').innerHTML=HELP.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('');
-  let src='LME via Westmetall (not the licensed LME feed) · SHFE daily data · Changjiang · CFETS USD/CNY · Bank of Israel USD/ILS';
-  /*INT*/if(INT)src+=' · Argus Direct (Klil internal use only)';/*/INT*/
-  $('#foot').innerHTML=`Sources: ${src}. Updated ${esc(D.built)}. For information only.`;
+  function help(){
+    const he=lang==='he';
+    const H=he?[['LME מזומן ו-3 חודשים','אלומיניום בבורסת המתכות של לונדון, דולר לטון, לאספקה מיידית (מזומן) ובעוד שלושה חודשים. הקש על כרטיס LME כדי לעבור ביניהם.'],
+      ['בקוורדיישן','מופיע באדום רק כשהמזומן גבוה מ-3 חודשים - מתכת קרובה צפופה. הקש על המילה כדי לראות את הסכום ואת ממוצע 5 הימים.'],
+      ['שבוע · חודש','השינוי לעומת 5 ימי מסחר קודם, ולעומת המחיר האחרון של החודש הקודם.'],
+      ['SHFE','אלומיניום בבורסת החוזים העתידיים של שנגחאי, החוזה הנסחר ביותר, כולל 13% מע"מ. "ללא מע"מ" = חלוקה ב-1.13.'],
+      ['ספוט סין (Changjiang A00)','מחיר פיזי של אלומיניום A00 בשנגחאי, המדד בחוזה Huajian. "פרמיה מעל SHFE" = ספוט פחות חוזה עתידי.'],
+      ['סין מול LME','SHFE בדולרים פחות LME מזומן. פער גבוה = מתכת בסין יקרה יותר מבלונדון.'],
+      ['מטבעות','הקש $ ₪ ¥ למעלה, או על תיבת שער החליפין. ₪ לפי השער היציג של בנק ישראל, ¥ לפי שער CFETS של אותו יום.'],
+      ['תאריך בכתום','המחיר לא עודכן כמה ימים - בדוק לפני שמשתמשים בו.']]
+     :[['LME cash and 3-month','London Metal Exchange aluminium, US$ per tonne, for delivery now (cash) and in three months. Tap the LME card to switch between them.'],
+      ['Backwardation','Shown in red only when cash is above 3-month, meaning metal is tight now. Tap the word to see the amount and the 5-day average.'],
+      ['Week · Month','Change against 5 trading days earlier, and against the last price of the previous month.'],
+      ['SHFE','Shanghai Futures Exchange aluminium, most-traded contract, quoted in China including 13% VAT. "Without VAT" divides by 1.13.'],
+      ['China spot (Changjiang A00)','Physical A00 aluminium price in Shanghai, the index in the Huajian contract. "Premium over SHFE" is spot minus futures.'],
+      ['China vs LME','SHFE in dollars minus LME cash. A higher gap means Chinese metal is dearer than London metal.'],
+      ['Currencies','Tap $ ₪ ¥ at the top, or the exchange-rate box. ₪ uses the Bank of Israel representative rate and ¥ the CFETS central parity of the same day.'],
+      ['Amber date','The price has not updated for a few days - check before you use it.']];
+    /*INT*/if(INT)H.push(he?['פרמיות רוטרדם','הערכות שבועיות של Argus למה שקונים משלמים מעל LME עבור מטילים ובילט באירופה, בדולר או בשקל. לשימוש פנימי בקליל בלבד.']:['Rotterdam premiums','Argus weekly assessments of what buyers pay over LME for ingot and billet in Europe, in $ or ₪. Klil internal use only.']);/*/INT*/
+    $('#helpl').innerHTML=H.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  }
+  function foot(){
+    const Ll=lastOf(o=>o.lme),Ls=lastOf(o=>o.shfe),Lc=lastOf(o=>o.cj);
+    $('#asof').textContent=t('perT')+' · '+[Ll&&'LME '+dS(Ll.o.d),Ls&&'SHFE '+dS(Ls.o.d),Lc&&t('china')+' '+dS(Lc.o.d)].filter(Boolean).join(' · ');
+    const he=lang==='he';
+    let src=he?'LME דרך Westmetall (לא הזנת LME מורשית) · SHFE · Changjiang · CFETS דולר/יואן · בנק ישראל דולר/שקל':'LME via Westmetall (not the licensed LME feed) · SHFE · Changjiang · CFETS USD/CNY · Bank of Israel USD/ILS';
+    /*INT*/if(INT)src+=he?' · Argus Direct (לשימוש פנימי בקליל בלבד)':' · Argus Direct (Klil internal use only)';/*/INT*/
+    $('#foot').innerHTML=`${t('sources')}: ${src}. ${t('updated')} ${esc(D.built)}. ${t('info')}`;
+  }
 
   // ---------- views ----------
-  const R={'':home,charts,avg,spread,daily,help:()=>{}};
+  const R={'':home,mkt:market,charts,avg,spread,daily,help};
   /*INT*/if(INT){R.prem=prem;R.sig=signals}/*/INT*/
   function show(){
     let k=location.hash.slice(1);if(!(k in R))k='';view=k;
     for(const s of document.querySelectorAll('.view'))s.hidden=true;
-    $('#v-'+(k||'home')).hidden=false;R[k]();
+    $('#v-'+(k||'home')).hidden=false;R[k]();foot();
     $('#c-CNY').disabled=k==='prem';
     for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.c===cc());
   }
   function setCur(c){cur=c;store.set('al_cur',c);show()}
+  $('#lang').addEventListener('click',()=>{if($('#app').hidden)return;lang=lang==='he'?'en':'he';store.set('al_lang',lang);applyLang();show()});
   document.addEventListener('click',e=>{
     const a=e.target.closest('[data-act]');
-    if(a){const t=a.dataset.act;
-      if(t==='back'){e.stopPropagation();showBack=!showBack;home();return}
-      if(t==='lme'){lmeMode=lmeMode==='cash'?'3m':'cash';showBack=false;home();return}
-      if(t==='cur'){setCur(CUR[(CUR.indexOf(cur)+1)%3]);return}}
-    const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;if(!g.dataset.go)window.scrollTo(0,0);return}
+    if(a){const x=a.dataset.act;
+      if(x==='back'){e.stopPropagation();showBack=!showBack;home();return}
+      if(x==='lme'){lmeMode=lmeMode==='cash'?'3m':'cash';showBack=false;home();return}
+      if(x==='cur'){setCur(CUR[(CUR.indexOf(cur)+1)%3]);return}
+      if(x==='lastm'){perK='m'+a.dataset.m;store.set('al_per',perK);location.hash='avg';return}}
+    const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
     const c=e.target.closest('.seg button');if(c&&!c.disabled)setCur(c.dataset.c);
   });
-  document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[role=button][data-act]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
+  document.addEventListener('keydown',e=>{const x=e.target.closest&&e.target.closest('[role=button][data-act]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();x.click()}});
   window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
-  const ro=new ResizeObserver(()=>{if(view==='charts'&&chartDraw)chartDraw();/*INT*/if(view==='prem'&&premDraw)premDraw();/*/INT*/});
+  const ro=new ResizeObserver(()=>{if(view==='charts'&&chartDraw)chartDraw();/*INT*/if(view==='prem'){premDraw&&premDraw();billDraw&&billDraw()}/*/INT*/});
   ro.observe($('#app'));
   show();
 }

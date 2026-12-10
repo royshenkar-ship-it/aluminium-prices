@@ -60,7 +60,7 @@ def build(repo, pw, claude_out=None):
         os.makedirs(os.path.join(repo, sub), exist_ok=True)
     golan = page(tpl, 'Klil Golan aluminium prices', 'Al prices', base, None, internal=False)
     low = golan.lower()
-    for w in ('billet', 'ingot', 'rotterdam', 'argus', 'p1020', 'premt', 'prem=', 'd.prem', '__enc=/*', 'password'):
+    for w in ('billet', 'ingot', 'rotterdam', 'argus', 'p1020', 'premt', 'prem=', 'd.prem', '__enc=/*', 'password', 'בילט', 'מטיל', 'רוטרדם', 'ארגוס'):
         assert w not in low, 'Golan page must not contain: ' + w
     open(os.path.join(repo, 'golan', 'index.html'), 'w', encoding='utf-8').write(golan)
     open(os.path.join(repo, 'klil', 'index.html'), 'w', encoding='utf-8').write(
