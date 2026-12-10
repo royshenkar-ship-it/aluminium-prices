@@ -12,7 +12,7 @@
 Public data files in data/: aluminium_prices_daily.json, changjiang_daily.json, usdils_daily.json ({"rows": [...]})
 Argus premiums are licensed to Klil for internal use only, so they are stored only encrypted.
 """
-import json, os, sys, base64, datetime, zoneinfo
+import json, os, re, sys, base64, datetime, zoneinfo
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
@@ -38,7 +38,15 @@ def rows(repo, name):
 def js(o):  # safe inside <script>
     return json.dumps(o, separators=(',', ':')).replace('</', '<\\/')
 
-def page(tpl, title, short, data, enc):
+def strip(s, internal):
+    """Klil pages keep the internal (Argus) parts; the Golan page has them removed from the source entirely."""
+    if internal:
+        return s.replace('<!--INT-->', '').replace('<!--/INT-->', '').replace('/*INT*/', '').replace('/*/INT*/', '')
+    s = re.sub(r'<!--INT-->.*?<!--/INT-->', '', s, flags=re.S)
+    return re.sub(r'/\*INT\*/.*?/\*/INT\*/', '', s, flags=re.S)
+
+def page(tpl, title, short, data, enc, internal=True):
+    tpl = strip(tpl, internal)
     s = tpl.replace('__TITLE__', title).replace('__SHORT__', short).replace('__H1__', 'Aluminium prices')
     return s.replace('/*DATA*/null', js(data) if data else 'null').replace('/*ENC*/null', js(enc) if enc else 'null')
 
@@ -50,8 +58,10 @@ def build(repo, pw, claude_out=None):
             'ils': rows(repo, 'usdils_daily.json'), 'built': built}
     for sub in ('golan', 'klil'):
         os.makedirs(os.path.join(repo, sub), exist_ok=True)
-    golan = page(tpl, 'Klil Golan aluminium prices', 'Al prices', base, None)
-    assert 'billet_rdam' not in golan.split('window.__D=')[1].split('</script>')[0], 'Argus data in open page'
+    golan = page(tpl, 'Klil Golan aluminium prices', 'Al prices', base, None, internal=False)
+    low = golan.lower()
+    for w in ('billet', 'ingot', 'rotterdam', 'argus', 'p1020', 'premt', 'prem=', 'd.prem', '__enc=/*', 'password'):
+        assert w not in low, 'Golan page must not contain: ' + w
     open(os.path.join(repo, 'golan', 'index.html'), 'w', encoding='utf-8').write(golan)
     open(os.path.join(repo, 'klil', 'index.html'), 'w', encoding='utf-8').write(
         page(tpl, 'Klil aluminium prices', 'Klil Al', None, encrypt(dict(base, prem=prem), pw)))
