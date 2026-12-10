@@ -52,7 +52,8 @@ def page(tpl, title, short, data, enc, internal=True):
 
 def build(repo, pw, claude_out=None):
     tpl = open(os.path.join(repo, 'tools', 'template.html'), encoding='utf-8').read()
-    prem = decrypt(json.load(open(os.path.join(repo, 'data', 'premiums_weekly.enc.json'))), pw)['rows']
+    pdata = decrypt(json.load(open(os.path.join(repo, 'data', 'premiums_weekly.enc.json'))), pw)
+    prem, scrap = pdata['rows'], pdata.get('scrap', [])
     built = datetime.datetime.now(zoneinfo.ZoneInfo('Asia/Jerusalem')).strftime('%d %b %Y %H:%M') + ' Israel time'
     base = {'prices': rows(repo, 'aluminium_prices_daily.json'), 'cj': rows(repo, 'changjiang_daily.json'),
             'ils': rows(repo, 'usdils_daily.json'), 'built': built}
@@ -60,14 +61,14 @@ def build(repo, pw, claude_out=None):
         os.makedirs(os.path.join(repo, sub), exist_ok=True)
     golan = page(tpl, 'Klil Golan aluminium prices', 'Al prices', base, None, internal=False)
     low = golan.lower()
-    for w in ('billet', 'ingot', 'rotterdam', 'argus', 'p1020', 'premt', 'prem=', 'd.prem', '__enc=/*', 'password', 'בילט', 'מטיל', 'רוטרדם', 'ארגוס'):
+    for w in ('billet', 'ingot', 'rotterdam', 'argus', 'p1020', 'premt', 'prem=', 'd.prem', '__enc=/*', 'password', 'בילט', 'מטיל', 'רוטרדם', 'ארגוס', 'scrap', 'taint', 'גרוטאות'):
         assert w not in low, 'Golan page must not contain: ' + w
     open(os.path.join(repo, 'golan', 'index.html'), 'w', encoding='utf-8').write(golan)
     open(os.path.join(repo, 'klil', 'index.html'), 'w', encoding='utf-8').write(
-        page(tpl, 'Klil aluminium prices', 'Klil Al', None, encrypt(dict(base, prem=prem), pw)))
+        page(tpl, 'Klil aluminium prices', 'Klil Al', None, encrypt(dict(base, prem=prem, scrap=scrap), pw)))
     if claude_out:
         assert not os.path.abspath(claude_out).startswith(os.path.abspath(repo)), 'unencrypted page must stay outside the repo'
-        open(claude_out, 'w', encoding='utf-8').write(page(tpl, 'Klil aluminium prices', 'Klil Al', dict(base, prem=prem), None))
+        open(claude_out, 'w', encoding='utf-8').write(page(tpl, 'Klil aluminium prices', 'Klil Al', dict(base, prem=prem, scrap=scrap), None))
     print('built', built, '| days', len(base['prices']), '| last LME/SHFE row', base['prices'][-1]['date'],
           '| changjiang', base['cj'][-1]['date'], '| usdils', base['ils'][-1]['date'], '| premiums', prem[-1]['date'])
 
