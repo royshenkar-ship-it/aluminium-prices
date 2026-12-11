@@ -275,7 +275,7 @@ const W={en:{title:'Aluminium prices',perT:'Per tonne',perKg:'Per kg',back:'← 
   scrap:'Extrusion scrap',scrapWho:'6000 series (6063, 6060 and others)',scrapNow:'Scrap price this month',sBase:'LME base',sM1:'Last month average (M-1)',sM:'This month so far (M)',sToday:'Today\'s cash',
   sNum:'Quarter number',sNumNote:(q,ref,a,b,base)=>`${q}: ${base>=0?'+':''}${base} + change in duty-paid ingot premium (average of ${ref} vs September 2026: ${a} → ${b})`,sBaseIn:'Starting number (September 2026)',
   sTable:'By sale month',sMonth:'Month',sLme:'LME base',sNumS:'Number',sPrice:'Scrap',sNext:(q,v,n,ref)=>`Next quarter (${q}) number so far: ${v} - based on ${n} Argus week${n===1?'':'s'} of ${ref}. Final once the month is over.`,
-  sArg:'Argus scrap prices (reference)',sEu:'Europe, delivered to smelter',sUs:'USA, delivered',sPerLb:'per lb',sNoArg:'No Argus scrap prices stored yet.',
+  sArg:'Argus scrap prices (reference)',sEu:'Europe, delivered to smelter',sUs:'USA, delivered',sPerLb:'per lb',sVsLme:'vs LME cash',sOfLme:'of LME',sNoFx:'No EUR/USD rate stored - shown in euros',sNoArg:'No Argus scrap prices stored yet.',
   sNote:'Scrap is sold on the average LME cash of the previous month plus the quarter number. The number moves each quarter by the change in the Argus duty-paid ingot premium (P1020 Rotterdam). Change the base or the starting number to test a deal.',/*/INT*/
   },
  he:{title:'מחירי אלומיניום',perT:'לטון',perKg:'לק"ג',back:'חזרה →',mkt:'תמונת שוק',charts:'גרפים',avg:'ממוצעים',spread:'סין מול LME',daily:'מחירים יומיים',help:'איך לקרוא',more:'הצג 30 ימים נוספים',
@@ -300,7 +300,7 @@ const W={en:{title:'Aluminium prices',perT:'Per tonne',perKg:'Per kg',back:'← 
   scrap:'גרוטאות אקסטרוזיה',scrapWho:'סדרה 6000 (6063, 6060 ואחרות)',scrapNow:'מחיר גרוטאות החודש',sBase:'בסיס LME',sM1:'ממוצע חודש קודם (M-1)',sM:'החודש עד היום (M)',sToday:'מזומן היום',
   sNum:'מספר רבעוני',sNumNote:(q,ref,a,b,base)=>`${q}: ${base>=0?'+':''}${base} + שינוי בפרמיית מטילים כולל מכס (ממוצע ${ref} מול ספטמבר 2026: ${a} ← ${b})`,sBaseIn:'מספר התחלתי (ספטמבר 2026)',
   sTable:'לפי חודש מכירה',sMonth:'חודש',sLme:'בסיס LME',sNumS:'מספר',sPrice:'גרוטאות',sNext:(q,v,n,ref)=>`המספר לרבעון הבא (${q}) עד עכשיו: ${v} - לפי ${n} שבועות Argus של ${ref}. סופי בסוף החודש.`,
-  sArg:'מחירי גרוטאות Argus (לייחוס)',sEu:'אירופה, מסופק להתכה',sUs:'ארה"ב, מסופק',sPerLb:'לליברה',sNoArg:'עדיין אין מחירי גרוטאות Argus שמורים.',
+  sArg:'מחירי גרוטאות Argus (לייחוס)',sEu:'אירופה, מסופק להתכה',sUs:'ארה"ב, מסופק',sPerLb:'לליברה',sVsLme:'מול LME מזומן',sOfLme:'מ-LME',sNoFx:'אין שער יורו/דולר שמור - מוצג ביורו',sNoArg:'עדיין אין מחירי גרוטאות Argus שמורים.',
   sNote:'גרוטאות נמכרות לפי ממוצע LME מזומן של החודש הקודם בתוספת המספר הרבעוני. המספר זז כל רבעון לפי השינוי בפרמיית המטילים כולל מכס של Argus (P1020 רוטרדם). אפשר לשנות את הבסיס או את המספר ההתחלתי כדי לבדוק עסקה.',/*/INT*/
   }};
 const MONS={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],he:['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳']};
@@ -625,8 +625,13 @@ function start(D){
       const b=lmeM(prevM(m)),q=num(m),o=rateAt(m+'-31');return `<tr><td>${esc(MONS[lang][+m.slice(5,7)-1])} ${m.slice(2,4)}</td><td class="num">${esc(money(conv(b,o)))}</td><td class="num">${q==null?'-':esc(signed(conv(q,o)))}</td><td class="num"><b>${nn(b)&&q!=null?esc(money(conv(b+q,o))):'-'}</b></td></tr>`}).join('')+'</tbody>';
     const SC=D.scrap||[];
     $('#sat').innerHTML=SC.length?SC.map(x=>{
-      const lb=x.unit==='USD/lb',rng=lb?`$${n0(x.low*2204.62)}-${n0(x.high*2204.62)}/t`:`€${n0(x.low)}-${n0(x.high)}/t`,sub=lb?`$${x.low.toFixed(2)}-${x.high.toFixed(2)} ${t('sPerLb')} · `:'';
-      return `<div class="srow"><div><b>${esc(x.name)}</b><div class="mut">${t(x.region==='EU'?'sEu':'sUs')} · ${sub}${esc(dS(x.date))}</div></div><div class="num"><b>${esc(rng)}</b></div></div>`}).join(''):`<p class="mut">${t('sNoArg')}</p>`;
+      const lb=x.unit==='USD/lb',f=lb?2204.62:(nn(x.eurusd)?x.eurusd:null),U=unit==='kg'?'/kg':'/t',ds=v=>(v<0?'-':'+')+'$'+nf(v);
+      const orig=lb?`$${x.low.toFixed(2)}-${x.high.toFixed(2)} ${t('sPerLb')}`:`€${n0(x.low)}-${n0(x.high)}/t`+(f?` · €1 = $${f.toFixed(4)}`:'');
+      const lo=f?x.low*f:null,hi=f?x.high*f:null;
+      let li=days.length-1;while(li>=0&&(days[li].d>x.date||!nn(days[li].lme)))li--;const L=li>=0?days[li]:null;
+      const rng=f?`$${nf(lo)}-${nf(hi)}${U}`:`€${nf(x.low)}-${nf(x.high)}${U}`;
+      const vs=f&&L?`<div class="mut">${t('sVsLme')} $${nf(L.lme)}${U} (${esc(dS(L.d))}): <b class="num">${ds(lo-L.lme)} / ${ds(hi-L.lme)}${U}</b> · ${Math.round((lo+hi)/2/L.lme*100)}% ${t('sOfLme')}</div>`:(f?'':`<div class="mut">${t('sNoFx')}</div>`);
+      return `<div class="srow"><div><b>${esc(x.name)}</b><div class="mut">${t(x.region==='EU'?'sEu':'sUs')} · ${esc(orig)} · ${esc(dS(x.date))}</div>${vs}</div><div class="num"><b>${esc(rng)}</b></div></div>`}).join(''):`<p class="mut">${t('sNoArg')}</p>`;
   }
   $('#sbase').addEventListener('change',e=>{store.set('al_smode',e.target.value);scrap()});
   $('#snum').addEventListener('change',e=>{store.set('al_snum',e.target.value);scrap()});
