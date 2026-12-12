@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>קליל נתונים בסיסים</title>
+<meta name="claude:search" content="A bilingual Hebrew and English mobile app that turns a daily plant morning report into smart figures. Big buttons open screens for the latest day, monthly summary, daily detail, month comparisons and trends, with bar charts and auto-generated highlights. Works like a small KPI dashboard or production scorecard.">
+<meta name="theme-color" content="#0b3a66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="קליל נתונים">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0a1420);--card:light-dark(#fff,#122234);--ink:light-dark(#0c1a2a,#e8f0f8);--mut:light-dark(#526479,#9db0c4);--pri:#0b3a66;--pri2:light-dark(#0b3a66,#2f7fd0);--acc:#ff7a1a;--good:light-dark(#0a8a4a,#3fd08a);--bad:light-dark(#c62828,#ff6b6b);--line:light-dark(#dbe3ec,#22364c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Assistant,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.num{font-family:Rubik,sans-serif;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pri);color:#fff;padding:14px 0 18px}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.top h1{font-size:28px}
+.top small{display:block;opacity:.8;font-size:15px;margin-top:4px}
+.lang{background:#fff;color:var(--pri);border:0;border-radius:12px;font-weight:800;min-width:64px;height:48px;font-size:17px}
+.back{background:rgba(255,255,255,.15);border:0;border-radius:12px;height:48px;padding:0 16px;color:#fff;font-weight:700;font-size:17px}
+</style>
+<header><div class="wrap top">
+<button class="back" id="back" hidden></button>
+<div style="flex:1"><h1 id="title">קליל נתונים בסיסים</h1><small id="asof"></small></div>
+<button class="lang" id="lang">EN</button>
+</div></header>
+
+<style>
+main{padding:16px 0 40px}
+.hero{background:var(--card);border-radius:20px;padding:18px;border-top:6px solid var(--acc);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.hero h2{font-size:22px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--bg);border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:30px;font-family:Rubik,sans-serif}
+.kpi span{color:var(--mut);font-size:15px}
+.kpi em{font-style:normal;font-size:15px;font-weight:700}
+.up{color:var(--good)}.down{color:var(--bad)}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.menu button{background:var(--pri2);color:#fff;border:0;border-radius:18px;min-height:110px;padding:14px;text-align:start;display:flex;flex-direction:column;justify-content:space-between}
+.menu button b{font-size:22px;font-family:Rubik,sans-serif}
+.menu button span{font-size:15px;opacity:.85}
+.menu button:last-child{grid-column:1/-1;min-height:72px}
+.menu button.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.sec{background:var(--card);border-radius:18px;padding:16px;margin-top:14px}
+.sec h2{font-size:21px;margin-bottom:10px}
+.sec h3{font-size:18px;margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--line);background:var(--bg);border-radius:12px;min-height:48px;padding:6px 14px;font-weight:700;font-size:16px}
+.chips.row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.chips.row button{flex:none}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111}
+.ins{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ins li{background:var(--bg);border-radius:12px;padding:10px 12px;border-inline-start:6px solid var(--mut)}
+.ins li.g{border-color:var(--good)}.ins li.r{border-color:var(--bad)}.ins li.a{border-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:start}
+th{color:var(--mut);font-weight:600;font-size:14px}
+td.n{text-align:end}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;border-radius:6px;background:var(--pri2)}
+.bar i.f{background:var(--mut);opacity:.5}
+.chart{width:100%;height:240px;display:block;direction:ltr}
+.note{color:var(--mut);font-size:14px;margin-top:8px}
+.big{font-size:40px;font-family:Rubik,sans-serif;font-weight:700}
+@media(max-width:600px){table{font-size:14px}.top h1{font-size:21px}.top small{font-size:13px}.kpi b{font-size:25px}}
+</style>
+<style>
+.lock{padding:30px 0}.lock form{display:grid;gap:14px;background:var(--card);border-radius:18px;padding:20px}
+.lock input[type=password]{font-size:20px;height:56px;border-radius:12px;border:2px solid var(--line);padding:0 14px;background:var(--bg);color:var(--ink)}
+.lock button{height:56px;border:0;border-radius:12px;background:var(--pri2);color:#fff;font-size:20px;font-weight:800}
+.lock label{display:flex;gap:10px;align-items:center;font-size:17px}.lock input[type=checkbox]{width:24px;height:24px}
+</style>
+<section id="lock" class="lock wrap" hidden><form id="lockf"><h2>כניסה / Sign in</h2>
+<input id="pw" type="password" autocomplete="current-password" placeholder="סיסמה / Password" aria-label="Password">
+<label><input id="rem" type="checkbox" checked> לזכור במכשיר הזה / Remember on this device</label>
+<button type="submit">פתח / Open</button><p id="lockerr" class="note" aria-live="polite"></p></form></section>
+<main class="wrap" id="app"></main>
+<script>window.__D=/*DATA*/null;window.__ENC=/*ENC*/null;</script>
+
+<script>
+{
+function main(P){
+const DATA=P.data, RUN=P.run;
+// metric: [index, he, en, unit]
+const M={
+ ord:[12,'הוזמן','Ordered','t'], ext:[9,'יוצר (סה"כ)','Extruded (total)','t'], p7:[11,'יוצר P7','Extruded P7','t'], p8:[10,'יוצר P8','Extruded P8','t'],
+ pk:[7,'נארז','Packed','t'], bun:[8,'חבילות שנארזו','Bundles packed','#'], sh:[3,'נשלח ללקוחות','Shipped to customers','t'],
+ shp:[5,'ללקוחות - צבוע מכרמיאל','Shipped painted (Carmiel)','t'], shm:[6,'ללקוחות - MF מכרמיאל','Shipped mill finish (Carmiel)','t'], shb:[4,'ללקוחות - מברקן','Shipped from Barkan','t'],
+ cb:[2,'מכרמיאל לברקן','Carmiel to Barkan','t'], tpb:[0,'לצביעה מברקן','To painting from Barkan','t'], tpc:[1,'לצביעה מכרמיאל','To painting from Carmiel','t']};
+const ORDER=['ord','ext','p7','p8','pk','bun','sh','shp','shm','shb','cb','tpb','tpc'];
+const L={he:{title:'קליל נתונים בסיסים',asof:'מעודכן לדוח פריוריטי',back:'→ ראשי',t:'טון',
+  lastDay:'יום העבודה האחרון',mtd:'מתחילת החודש',vsAvg:'מול ממוצע יום עבודה',
+  m_today:'היום האחרון',m_today_s:'יום עבודה אחרון במבט אחד',m_month:'סיכום חודשי',m_month_s:'סה״כ, ממוצע, תחזית',m_day:'סיכום יומי',m_day_s:'כל יום בפירוט',m_cmp:'השוואות',m_cmp_s:'חודש מול חודש',m_year:'שנתי',m_year_s:'מתחילת השנה, חודש מול חודש',m_trend:'מגמות',m_trend_s:'גרף לכל נתון',m_about:'הסבר',m_about_s:'מקור הנתונים ושיטה',
+  hl:'מה בולט',total:'סה״כ',perDay:'ממוצע ליום עבודה',proj:'תחזית לסוף חודש',wd:'ימי עבודה',fri:'שישי',btb:'הזמנות מול משלוחים',bundle:'משקל חבילה ממוצע',kg:'ק״ג',p7share:'חלק P7 בייצור',paintShare:'חלק הצבוע במשלוחים',best:'היום החזק',worst:'היום החלש',
+  metric:'נתון',chooseMonth:'בחר חודש',chooseDay:'בחר יום',chooseMetric:'בחר נתון',same:'אותה נקודה בחודש',chg:'שינוי',
+  daily:'יומי',ma:'ממוצע נע 5 ימי עבודה',weekday:'ממוצע לפי יום בשבוע',months:['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'],
+  monthsL:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],days:['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'],partial:'חלקי',draft:'טיוטה 2 - דצמבר 2025 עד היום'},
+ en:{title:'Klil Basic Data',asof:'Updated to Priority report',back:'← Home',t:'t',
+  lastDay:'Last working day',mtd:'Month to date',vsAvg:'vs avg working day',
+  m_today:'Latest day',m_today_s:'Last working day at a glance',m_month:'Monthly summary',m_month_s:'Totals, averages, forecast',m_day:'Daily summary',m_day_s:'Every day in detail',m_cmp:'Comparisons',m_cmp_s:'Month vs month',m_year:'Year',m_year_s:'Year to date, month by month',m_trend:'Trends',m_trend_s:'A chart for each figure',m_about:'About',m_about_s:'Data source and method',
+  hl:'What stands out',total:'Total',perDay:'Avg per working day',proj:'Month-end forecast',wd:'working days',fri:'Friday',btb:'Orders vs shipments',bundle:'Avg bundle weight',kg:'kg',p7share:'P7 share of extrusion',paintShare:'Painted share of shipments',best:'Strongest day',worst:'Weakest day',
+  metric:'Figure',chooseMonth:'Pick a month',chooseDay:'Pick a day',chooseMetric:'Pick a figure',same:'Same point in month',chg:'Change',
+  daily:'Daily',ma:'5-working-day moving avg',weekday:'Average by weekday',months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  monthsL:['January','February','March','April','May','June','July','August','September','October','November','December'],days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],partial:'partial',draft:'Draft 2 - December 2025 to date'}};
+let lang='he'; try{lang=localStorage.getItem('kbd-lang')||'he'}catch(e){}
+const st={month:null,day:null,metric:'ext',ym:'ext',ca:null,cb:null,per:3};
+const $=s=>document.querySelector(s), app=$('#app');
+const tr=k=>L[lang][k];
+const mn=k=>M[k][lang=='he'?1:2];
+const un=k=>M[k][3]=='t'?tr('t'):'';
+const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const wdN=s=>dt(s).getDay();
+const act=s=>DATA[s]&&(DATA[s][9]>=5||DATA[s][3]>=5);
+const isWD=s=>wdN(s)<5&&act(s);
+const isFri=s=>wdN(s)==5&&DATA[s]&&DATA[s][7]+DATA[s][9]>=3;
+const fmt=(v,dec=1)=>v==null||isNaN(v)?'-':v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const fv=(k,v)=>fmt(v,M[k][3]=='#'?0:1);
+const pct=v=>'<span class="num">'+(v>0?'+':'')+fmt(v*100,0)+'%</span>';
+const dlabel=s=>{const d=dt(s);return tr('days')[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
+const DATES=Object.keys(DATA).sort();
+const MONTHS=[...new Set(DATES.map(d=>d.slice(0,7)))];
+const val=(d,k)=>DATA[d]?DATA[d][M[k][0]]:0;
+const mDates=m=>DATES.filter(d=>d.startsWith(m));
+const sum=(ds,k)=>ds.reduce((a,d)=>a+val(d,k),0);
+const lastWD=()=>[...DATES].reverse().find(d=>isWD(d)&&val(d,'ext')+val(d,'sh')>0);
+const isComplete=m=>{const[y,mm]=m.split('-').map(Number);const last=new Date(y,mm,0).getDate();return DATES.includes(m+'-'+String(last).padStart(2,'0'))&&RUN.d.slice(0,7)!=m};
+function monthStats(m){
+ const ds=mDates(m), wds=ds.filter(isWD), fr=ds.filter(isFri);
+ const[y,mm]=m.split('-').map(Number); const n=new Date(y,mm,0).getDate();
+ let remW=0,remF=0; const lastD=ds[ds.length-1];
+ for(let i=1;i<=n;i++){const s=m+'-'+String(i).padStart(2,'0'); if(s>lastD){const w=wdN(s); if(w<5)remW++; else if(w==5)remF++}}
+ const o={ds,wds,fr,remW,remF,tot:{},avg:{},proj:{}};
+ for(const k of ORDER){o.tot[k]=sum(ds,k);const wsum=sum(wds,k),fsum=sum(fr,k);o.avg[k]=wds.length?wsum/wds.length:0;
+  o.proj[k]=o.tot[k]+remW*o.avg[k]+remF*(fr.length?fsum/fr.length:0)}
+ return o;
+}
+const mName=m=>tr('monthsL')[+m.slice(5)-1]+' '+m.slice(0,4);
+function cmpTag(v,ref,lowGood){if(!ref)return'';const r=v/ref-1;const c=Math.abs(r)<.03?'':(r>0)!=!!lowGood?'up':'down';return `<em class="${c}">${pct(r)}</em>`}
+function insights(m){
+ const s=monthStats(m),out=[];
+ const btb=s.tot.sh?s.tot.ord/s.tot.sh:0;
+ out.push([btb<.85?'r':btb>1.05?'g':'a', lang=='he'?`הזמנות מול משלוחים: ${fmt(btb,2)} - ${btb<1?'נשלח יותר ממה שהוזמן, צבר ההזמנות מצטמק':'הוזמן יותר ממה שנשלח, צבר ההזמנות גדל'}`:`Orders vs shipments: ${fmt(btb,2)} - ${btb<1?'shipping more than ordered, backlog shrinking':'ordering more than shipped, backlog growing'}`]);
+ const i=MONTHS.indexOf(m);
+ if(i>0){const p=monthStats(MONTHS[i-1]);for(const k of ['ext','sh','ord']){const r=s.avg[k]/p.avg[k]-1;if(Math.abs(r)>=.05)out.push([r>0?'g':'r',lang=='he'?`${mn(k)} ליום עבודה: ${fmt(s.avg[k])} ${tr('t')}, ${pct(r)} מול ${tr('monthsL')[+MONTHS[i-1].slice(5)-1]}`:`${mn(k)} per working day: ${fmt(s.avg[k])} t, ${pct(r)} vs ${tr('monthsL')[+MONTHS[i-1].slice(5)-1]}`])}}
+ const ly=(+m.slice(0,4)-1)+m.slice(4);
+ if(MONTHS.includes(ly)){const p=monthStats(ly);const r=s.avg.ext/p.avg.ext-1;out.push([r>=0?'g':'r',lang=='he'?`מול ${mName(ly)}: יוצר ליום עבודה ${pct(r)}, נשלח ליום עבודה ${pct(s.avg.sh/p.avg.sh-1)}`:`vs ${mName(ly)}: extruded per working day ${pct(r)}, shipped per working day ${pct(s.avg.sh/p.avg.sh-1)}`])}
+ const sp=s.tot.ext?s.tot.p7/s.tot.ext:0;
+ out.push(['',lang=='he'?`חלוקת הייצור: P8 ${fmt((1-sp)*100,0)}%, P7 ${fmt(sp*100,0)}%`:`Extrusion split: P8 ${fmt((1-sp)*100,0)}%, P7 ${fmt(sp*100,0)}%`]);
+ const ps=s.tot.sh?s.tot.shp/s.tot.sh:0;
+ out.push(['',lang=='he'?`${fmt(ps*100,0)}% מהמשלוחים ללקוחות הם צבוע מכרמיאל`:`${fmt(ps*100,0)}% of customer shipments are painted from Carmiel`]);
+ if(s.remW>0)out.push(['a',lang=='he'?`בקצב הנוכחי: כ-${fmt(s.proj.ext,0)} ${tr('t')} יוצר ו-${fmt(s.proj.sh,0)} ${tr('t')} נשלח עד סוף החודש (${s.remW} ימי עבודה נותרו)`:`At this pace: about ${fmt(s.proj.ext,0)} t extruded and ${fmt(s.proj.sh,0)} t shipped by month end (${s.remW} working days left)`]);
+ const b=[...s.wds].sort((a,c)=>val(c,'ext')-val(a,'ext'));
+ if(b.length)out.push(['g',`${tr('best')} (${mn('ext')}): ${dlabel(b[0])} - ${fmt(val(b[0],'ext'))} ${tr('t')}`]);
+ return `<ul class="ins">${out.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`;
+}
+function chips(list,cur,attr){return `<div class="chips${['mm','dm','day','ca','cb'].includes(attr)?' row':''}">${list.map(([v,l])=>`<button data-${attr}="${v}" aria-pressed="${v==cur}">${l}</button>`).join('')}</div>`}
+function barRows(ds,k,max){max=max||Math.max(...ds.map(d=>val(d,k)),1);return `<div class="bars">${ds.map(d=>`<div class="bar"><span>${dlabel(d)}</span><i class="${isWD(d)?'':'f'}" style="width:${val(d,k)/max*100}%"></i><span class="num">${fv(k,val(d,k))}</span></div>`).join('')}</div>`}
+
+const V={
+home(){
+ const d=lastWD(), m=RUN.d.slice(0,7), s=monthStats(m);
+ const mi=d.slice(0,7)==m?s:monthStats(d.slice(0,7));
+ const k4=['ext','sh','pk','ord'];
+ return `<section class="hero"><h2>${tr('lastDay')}: ${dlabel(d)}</h2>
+ <div class="kpis">${k4.map(k=>`<div class="kpi"><span>${mn(k)}</span><b class="num">${fv(k,val(d,k))}</b><span>${tr('vsAvg')} </span>${cmpTag(val(d,k),mi.avg[k],false)}</div>`).join('')}</div></section>
+ <nav class="menu">${[['today',1],['month',1],['day',1],['cmp',1],['year',1],['trend',1],['about',0]].map(([v,a])=>`<button data-go="${v}" class="${a?'':'alt'}"><b>${tr('m_'+v)}</b><span>${tr('m_'+v+'_s')}</span></button>`).join('')}</nav>
+ <section class="sec"><h2>${tr('hl')} - ${mName(m)} (${tr('mtd')})</h2>${insights(m)}</section>
+ <p class="note">${tr('draft')}</p>`},
+today(){st.day=lastWD();return V.day()},
+day(){
+ const d=st.day||lastWD(), m=d.slice(0,7), s=monthStats(m);
+ const list=mDates(m).filter(x=>val(x,'ext')+val(x,'sh')+val(x,'pk')+val(x,'ord')>0).map(x=>[x,dlabel(x)]);
+ const bw=val(d,'bun')?val(d,'pk')*1000/val(d,'bun'):0;
+ return `<section class="sec"><h2>${tr('chooseMonth')}</h2>${chips(MONTHS.map(x=>[x,mName(x)]),m,'dm')}
+ <h3>${tr('chooseDay')}</h3>${chips(list,d,'day')}</section>
+ <section class="sec"><h2>${dlabel(d)}${isWD(d)?'':' ('+tr('fri')+')'}</h2>
+ <table class="stack"><thead><tr><th>${tr('metric')}</th><th>${tr('daily')}</th><th>${tr('perDay')}</th><th>${tr('chg')}</th></tr></thead><tbody>
+ ${ORDER.map(k=>`<tr><td>${mn(k)}</td><td class="n num">${fv(k,val(d,k))}</td><td class="n num">${fv(k,s.avg[k])}</td><td class="n">${isWD(d)?cmpTag(val(d,k),s.avg[k]):''}</td></tr>`).join('')}
+ </tbody></table>
+ <p class="note">${tr('bundle')}: <span class="num">${fmt(bw,0)}</span> ${tr('kg')} · ${tr('btb')}: <span class="num">${val(d,'sh')?fmt(val(d,'ord')/val(d,'sh'),2):'-'}</span></p></section>`},
+month(){
+ const m=st.month||MONTHS[MONTHS.length-1], s=monthStats(m), cur=!isComplete(m);
+ const bw=s.tot.bun?s.tot.pk*1000/s.tot.bun:0;
+ return `<section class="sec"><h2>${tr('chooseMonth')}</h2>${chips(MONTHS.map(x=>[x,mName(x)]),m,'mm')}</section>
+ <section class="sec"><h2>${mName(m)}${cur?' - '+tr('mtd'):''}</h2>
+ <p class="note">${s.wds.length} ${tr('wd')} + ${s.fr.length} ${tr('fri')}${cur?` · ${s.remW} ${tr('wd')} ${lang=='he'?'נותרו':'left'}`:''}</p>
+ <div class="kpis">${['ext','sh','pk','ord'].map(k=>`<div class="kpi"><span>${mn(k)}</span><b class="num">${fmt(s.tot[k],0)}</b><span>${tr('perDay')}: <span class="num">${fv(k,s.avg[k])}</span></span>${cur?`<br><span>${tr('proj')}: <span class="num">${fmt(s.proj[k],0)}</span></span>`:''}</div>`).join('')}</div></section>
+ <section class="sec"><h2>${tr('hl')}</h2>${insights(m)}</section>
+ <section class="sec"><h2>${tr('total')}</h2><table class="stack"><thead><tr><th>${tr('metric')}</th><th>${tr('total')}</th><th>${tr('perDay')}</th>${cur?`<th>${tr('proj')}</th>`:''}</tr></thead><tbody>
+ ${ORDER.map(k=>`<tr><td>${mn(k)}</td><td class="n num">${fv(k,s.tot[k])}</td><td class="n num">${fv(k,s.avg[k])}</td>${cur?`<td class="n num">${fmt(s.proj[k],0)}</td>`:''}</tr>`).join('')}</tbody></table>
+ <p class="note">${tr('bundle')}: <span class="num">${fmt(bw,0)}</span> ${tr('kg')} · ${tr('p7share')}: <span class="num">${fmt(s.tot.p7/s.tot.ext*100,0)}%</span> · ${tr('btb')}: <span class="num">${fmt(s.tot.ord/s.tot.sh,2)}</span></p></section>
+ <section class="sec"><h2>${mn('ext')} - ${tr('daily')}</h2>${barRows(s.ds,'ext')}</section>`},
+cmp(){
+ const ms=[st.ca||MONTHS[MONTHS.length-2],st.cb||MONTHS[MONTHS.length-1]], a=monthStats(ms[0]), b=monthStats(ms[1]); const n=Math.min(b.wds.length,a.wds.length);
+ const pick=`<section class="sec"><h2>${lang=='he'?'חודש א׳':'Month A'}</h2>${chips(MONTHS.map(x=>[x,tr('months')[+x.slice(5)-1]+' '+x.slice(2,4)]),ms[0],'ca')}<h3>${lang=='he'?'מול חודש ב׳':'vs month B'}</h3>${chips(MONTHS.map(x=>[x,tr('months')[+x.slice(5)-1]+' '+x.slice(2,4)]),ms[1],'cb')}</section>`;
+ const cut=(o)=>{const w=o.wds.slice(0,n),e=w[w.length-1]||'';return o.ds.filter(d=>d<=e)}, aS=cut(a), bS=cut(b), sameA=k=>sum(aS,k), sameB=k=>sum(bS,k);
+ const head=`<tr><th>${tr('metric')}</th><th>${mName(ms[0])}</th><th>${mName(ms[1])}</th><th>${tr('chg')}</th></tr>`;
+ const wk=[0,1,2,3,4];
+ return pick+`<section class="sec"><h2>${tr('perDay')}</h2><table class="stack"><thead>${head}</thead><tbody>
+ ${ORDER.map(k=>`<tr><td>${mn(k)}</td><td class="n num">${fv(k,a.avg[k])}</td><td class="n num">${fv(k,b.avg[k])}</td><td class="n">${cmpTag(b.avg[k],a.avg[k])}</td></tr>`).join('')}</tbody></table></section>
+ <section class="sec"><h2>${tr('same')} (${n} ${tr('wd')})</h2><table class="stack"><thead>${head}</thead><tbody>
+ ${ORDER.map(k=>`<tr><td>${mn(k)}</td><td class="n num">${fv(k,sameA(k))}</td><td class="n num">${fv(k,sameB(k))}</td><td class="n">${cmpTag(sameB(k),sameA(k))}</td></tr>`).join('')}</tbody></table></section>
+ <section class="sec"><h2>${tr('weekday')} - ${mn('ext')}</h2>
+ ${(()=>{const all=DATES.filter(isWD);const av=wk.map(w=>{const ds=all.filter(d=>wdN(d)==w);return ds.length?sum(ds,'ext')/ds.length:0});const mx=Math.max(...av);return `<div class="bars">${wk.map((w,i)=>`<div class="bar"><span>${tr('days')[w]}</span><i style="width:${av[i]/mx*100}%"></i><span class="num">${fmt(av[i])}</span></div>`).join('')}</div>`})()}</section>`},
+year(){
+ const y=RUN.d.slice(0,4), ys=MONTHS.filter(m=>m.startsWith(y)), k=st.ym;
+ const all=ys.flatMap(mDates), wd=all.filter(isWD).length;
+ const S=MONTHS.map(m=>[m,monthStats(m)]), mx=Math.max(...S.map(([m,s])=>s.avg[k]),1);
+ const ml=m=>tr('months')[+m.slice(5)-1]+' '+m.slice(2,4);
+ return `<section class="sec"><h2>${lang=='he'?'מתחילת השנה':'Year to date'} ${y}</h2>
+ <p class="note">${wd} ${tr('wd')} · ${lang=='he'?'נכון ל-':'to '}${dlabel(lastWD())}</p>
+ <div class="kpis">${['ext','sh','pk','ord'].map(q=>`<div class="kpi"><span>${mn(q)}</span><b class="num">${fmt(sum(all,q),0)}</b><span>${tr('perDay')}: <span class="num">${fv(q,sum(all.filter(isWD),q)/wd)}</span></span></div>`).join('')}</div>
+ <p class="note">${tr('btb')}: <span class="num">${fmt(sum(all,'ord')/sum(all,'sh'),2)}</span> · ${tr('p7share')}: <span class="num">${fmt(sum(all,'p7')/sum(all,'ext')*100,0)}%</span> · ${tr('bundle')}: <span class="num">${fmt(sum(all,'pk')*1000/sum(all,'bun'),0)}</span> ${tr('kg')}</p></section>
+ <section class="sec"><h2>${tr('chooseMetric')}</h2>${chips(ORDER.map(x=>[x,mn(x)]),k,'ym')}</section>
+ <section class="sec"><h2>${mn(k)} - ${tr('perDay')}, ${lang=='he'?'לפי חודש':'by month'}</h2>
+ <div class="bars">${S.map(([m,s])=>`<div class="bar"><span>${ml(m)}</span><i class="${isComplete(m)?'':'f'}" style="width:${s.avg[k]/mx*100}%"></i><span class="num">${fv(k,s.avg[k])}</span></div>`).join('')}</div>
+ <p class="note">${lang=='he'?'עמודה אפורה = חודש חלקי':'grey bar = partial month'}</p></section>
+ <section class="sec"><h2>${lang=='he'?'טבלת חודשים':'Months table'} (${tr('total')})</h2><div class="scroll"><table><thead><tr><th>${lang=='he'?'חודש':'Month'}</th><th>${lang=='he'?'ימי ע׳':'WD'}</th>${['ext','sh','ord','pk'].map(q=>`<th>${mn(q)}</th>`).join('')}</tr></thead><tbody>
+ ${S.map(([m,s])=>`<tr><td>${ml(m)}</td><td class="n num">${s.wds.length}</td>${['ext','sh','ord','pk'].map(q=>`<td class="n num">${fmt(s.tot[q],0)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`},
+trend(){
+ const k=st.metric;
+ return `<section class="sec"><h2>${tr('chooseMetric')}</h2>${chips(ORDER.map(x=>[x,mn(x)]),k,'mt')}<h3>${lang=='he'?'תקופה':'Period'}</h3>${chips([[3,lang=='he'?'3 חודשים':'3 months'],[6,lang=='he'?'6 חודשים':'6 months'],[0,lang=='he'?'הכל':'All']],st.per,'per')}</section>
+ <section class="sec"><h2>${mn(k)} - ${tr('daily')}</h2><svg class="chart" id="ch" role="img"></svg>
+ <p class="note"><span style="color:var(--acc)">━</span> ${tr('ma')} · ${lang=='he'?'עמודות אפורות = שישי/שבת':'grey bars = Fri/Sat'}</p></section>`},
+about(){
+ return lang=='he'?`<section class="sec"><h2>מקור הנתונים</h2>
+ <p>הדוח "דו"ח בוקר לחודש נוכחי" נשלח אוטומטית מפריוריטי (priority@klil.co.il) כל בוקר בשעה 07:15. כל דוח מכיל טבלה יומית מתחילת החודש: הוזמן, יוצר (P7, P8), נארז (טון וחבילות), נשלח לצביעה, נשלח מכרמיאל לברקן ונשלח ללקוחות לפי מסלול.</p>
+ <h3>שיטה</h3><ul><li>לכל תאריך נלקח הערך מהדוח המאוחר ביותר שכולל אותו - כי פריוריטי מתקן ימים אחורה.</li><li>יום עבודה = א׳-ה׳ עם פעילות. שישי נספר בנפרד (בעיקר אריזה).</li><li>תחזית לסוף חודש = מה שכבר בוצע + ממוצע ליום עבודה × ימי העבודה שנותרו + ממוצע שישי × ימי שישי שנותרו. לא מתחשב בחגים.</li><li>היום האחרון בחודש מגיע מההרצה של 16:02 באותו יום, ולכן עלול להיות חלקי (למשל 30/11).</li><li>היחידות מוצגות בטון - הנחה שעוד צריך לאשר מול מי שבנה את הדוח בפריוריטי.</li></ul>
+ <h3>כיסוי הנתונים</h3><ul><li>מ-1/12/2025 ועד היום, מכל תיבות Exchange כולל פריטים שנמחקו. עד 28/7/2026 הדוח נשלח מ-primail@klil.co.il ומאז מ-priority@klil.co.il.</li><li>חסרים: 31/12/2025 ו-31/3/2026 - הקובץ המצורף של הדוח שהכיל אותם לא ירד למחשב.</li><li>ימי חג וימים ללא פעילות (פחות מ-5 טון יוצר ופחות מ-5 טון נשלח) לא נספרים כיום עבודה.</li></ul><h3>מה הלאה</h3><ul><li>עדכון אוטומטי כל בוקר אחרי 07:15.</li><li>התקנה בטלפון (אייפון/אנדרואיד) ללא תלות ב-Claude.</li></ul></section>`
+ :`<section class="sec"><h2>Data source</h2>
+ <p>The Priority report "דו"ח בוקר לחודש נוכחי" (morning report, current month) is mailed automatically from priority@klil.co.il every morning at 07:15. Each report holds a day-by-day month-to-date table: ordered, extruded (P7, P8), packed (tons and bundles), sent to painting, Carmiel to Barkan, and shipped to customers by route.</p>
+ <h3>Method</h3><ul><li>Each date takes its value from the latest report that includes it, because Priority corrects earlier days.</li><li>Working day = Sun-Thu with activity. Friday is counted separately (mostly packing).</li><li>Month-end forecast = done so far + avg per working day × working days left + Friday avg × Fridays left. Holidays are not excluded.</li><li>The last day of each month comes from that day's 16:02 run, so it may be partial (e.g. 30 Nov).</li><li>Units are shown as tons - an assumption still to confirm with whoever built the Priority report.</li></ul>
+ <h3>Data coverage</h3><ul><li>From 1 Dec 2025 to date, from all Exchange folders including Deleted Items. Until 28 Jul 2026 the report came from primail@klil.co.il, since then from priority@klil.co.il.</li><li>Missing: 31 Dec 2025 and 31 Mar 2026 - the report attachment that held them was never downloaded to the Mac.</li><li>Holidays and days without activity (under 5 t extruded and under 5 t shipped) are not counted as working days.</li></ul><h3>Next</h3><ul><li>Automatic update every morning after 07:15.</li><li>Install on iPhone/Android, independent of Claude.</li></ul></section>`}
+};
+
+function drawChart(){
+ const svg=$('#ch'); if(!svg)return; const k=st.metric, W=svg.clientWidth||600, H=240, pb=26, pt=24;
+ const ds=st.per?DATES.filter(d=>d>=MONTHS[Math.max(0,MONTHS.length-st.per)]):DATES, n=ds.length, mx=Math.max(...ds.map(d=>val(d,k)),1), bw=W/n;
+ const y=v=>H-pb-(v/mx)*(H-pb-pt);
+ const rtl=false, x=i=>rtl?W-(i+1)*bw:i*bw;
+ let h=ds.map((d,i)=>`<rect x="${x(i)+1}" y="${y(val(d,k))}" width="${Math.max(bw-2,1)}" height="${H-pb-y(val(d,k))}" fill="${isWD(d)?'var(--pri2)':'var(--mut)'}" opacity="${isWD(d)?1:.4}"><title>${dlabel(d)}: ${fv(k,val(d,k))}</title></rect>`).join('');
+ const w=ds.filter(isWD); let pts=[];
+ w.forEach((d,j)=>{if(j>=4){const a=w.slice(j-4,j+1).reduce((s,q)=>s+val(q,k),0)/5;pts.push(`${x(ds.indexOf(d))+bw/2},${y(a)}`)}});
+ h+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
+ let lx=-99; ds.forEach((d,i)=>{if(dt(d).getDate()==1){const lab=n>90?tr('months')[dt(d).getMonth()]:mName(d.slice(0,7));if(x(i)-lx>(n>90?34:90)){h+=`<text x="${x(i)+2}" y="${H-6}" font-size="13" fill="var(--mut)">${lab}</text>`;lx=x(i)}h+=`<line x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-pb}" stroke="var(--line)"/>`}});
+ h+=`<text x="${rtl?W-4:4}" y="16" font-size="13" fill="var(--mut)" text-anchor="${rtl?'end':'start'}">${fv(k,mx)}</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=h;
+}
+const chartRO=new ResizeObserver(()=>drawChart());
+
+function render(){
+ const v=(location.hash||'#home').slice(1), view=V[v]?v:'home';
+ document.documentElement.lang=lang; document.documentElement.dir=lang=='he'?'rtl':'ltr';
+ $('#title').textContent=tr('title'); document.title=L.he.title;
+ $('#lang').textContent=lang=='he'?'EN':'עב';
+ $('#asof').textContent=`${tr('asof')} ${dt(RUN.d).getDate()}/${dt(RUN.d).getMonth()+1}/${RUN.d.slice(0,4)} ${RUN.t}`;
+ const b=$('#back'); b.hidden=view=='home'; b.textContent=tr('back');
+ app.innerHTML=V[view]();
+ if(view=='trend'){chartRO.disconnect();chartRO.observe($('#ch'));drawChart()}
+ for(const r of document.querySelectorAll('.chips.row')){const b=r.querySelector('[aria-pressed=true]');if(b)r.scrollLeft=b.offsetLeft-r.clientWidth/2+b.clientWidth/2}
+ window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button'); if(!t)return;
+ if(t.id=='lang'){lang=lang=='he'?'en':'he';try{localStorage.setItem('kbd-lang',lang)}catch(e){}return render()}
+ if(t.id=='back'){location.hash='home';return}
+ const ds=t.dataset;
+ if(ds.go){if(ds.go=='day')st.day=lastWD();location.hash=ds.go;return}
+ if(ds.mm){st.month=ds.mm;return render()}
+ if(ds.dm){const l=mDates(ds.dm).filter(isWD);st.day=l[l.length-1]&&val(l[l.length-1],'ext')+val(l[l.length-1],'sh')>0?l[l.length-1]:lastWD();if(!st.day.startsWith(ds.dm))st.day=[...l].reverse().find(x=>val(x,'ext')>0)||l[0];return render()}
+ if(ds.day){st.day=ds.day;return render()}
+ if(ds.mt){st.metric=ds.mt;return render()}
+ if(ds.ym){st.ym=ds.ym;return render()}
+ if(ds.ca){st.ca=ds.ca;return render()}
+ if(ds.cb){st.cb=ds.cb;return render()}
+ if(ds.per!=null){st.per=+ds.per;return render()}
+});
+window.addEventListener('hashchange',render);
+render();
+}
+const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function decrypt(pw){const E=window.__ENC;
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(E.salt),iterations:E.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(E.iv)},key,b64(E.ct))))}
+const lk=document.getElementById('lock');
+const go=P=>{lk.hidden=true;main(P)};
+if(window.__D){go(window.__D)}else{
+ lk.hidden=false;
+ let saved=null;try{saved=localStorage.getItem('kbd-pw')}catch(e){}
+ if(saved)decrypt(saved).then(go).catch(()=>{try{localStorage.removeItem('kbd-pw')}catch(e){}});
+ document.getElementById('lockf').addEventListener('submit',ev=>{ev.preventDefault();const pw=document.getElementById('pw').value;const er=document.getElementById('lockerr');er.textContent='...';
+  decrypt(pw).then(P=>{if(document.getElementById('rem').checked)try{localStorage.setItem('kbd-pw',pw)}catch(e){};go(P)}).catch(()=>{er.textContent='סיסמה שגויה / Wrong password'})});
+}
+}
+</script>
+</body>
+</html>
