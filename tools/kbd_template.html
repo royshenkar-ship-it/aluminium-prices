@@ -56,6 +56,7 @@ button.kpi:active{border-color:var(--acc)}
 .gbtn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .home{display:block;width:100%;margin-top:16px;height:60px;border:0;border-radius:16px;background:var(--acc);color:#111;font-size:20px;font-weight:800}
 .kpi span{color:var(--mut);font-size:15px}
+.kpi .num{color:var(--ink);font-weight:700}
 .kpi em{font-style:normal;font-size:15px;font-weight:700}
 .up{color:var(--good)}.down{color:var(--bad)}
 .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
@@ -79,7 +80,8 @@ th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:start}
 th{color:var(--mut);font-weight:600;font-size:14px}
 td.n{text-align:end}
 .bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:15px}
+.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:15px}
+.bar .num{font-weight:800;font-size:17px}
 .bar i{display:block;height:22px;border-radius:6px;background:var(--pri2)}
 .bar i.f{background:var(--mut);opacity:.5}
 .chart{width:100%;height:240px;display:block;direction:ltr}
@@ -117,14 +119,14 @@ const L={he:{title:'קליל נתונים בסיסים',asof:'מעודכן לד�
   hl:'מה בולט',total:'סה״כ',perDay:'ממוצע ליום עבודה',proj:'תחזית לסוף חודש',wd:'ימי עבודה',fri:'שישי',btb:'הזמנות מול משלוחים',bundle:'משקל חבילה ממוצע',kg:'ק״ג',p7share:'חלק P7 בייצור',paintShare:'חלק הצבוע במשלוחים',best:'היום החזק',worst:'היום החלש',
   metric:'נתון',chooseMonth:'בחר חודש',chooseDay:'בחר יום',chooseMetric:'בחר נתון',same:'אותה נקודה בחודש',chg:'שינוי',
   daily:'יומי',ma:'ממוצע נע 5 ימי עבודה',weekday:'ממוצע לפי יום בשבוע',months:['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'],
-  monthsL:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],days:['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'],partial:'חלקי',draft:'טיוטה 2 - דצמבר 2025 עד היום'},
+  monthsL:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],days:['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'],partial:'חלקי',draft:''},
  en:{title:'Klil Basic Data',asof:'Updated to Priority report',back:'← Home',t:'t',
   lastDay:'Last working day',mtd:'Month to date',vsAvg:'vs avg working day',
   m_today:'Latest day',m_today_s:'Last working day at a glance',m_month:'Monthly summary',m_month_s:'Totals, averages, forecast',m_day:'Daily summary',m_day_s:'Every day in detail',m_cmp:'Comparisons',m_cmp_s:'Month vs month',m_year:'Year',m_year_s:'Year to date, month by month',m_trend:'Trends',m_trend_s:'A chart for each figure',m_about:'About',m_about_s:'Data source and method',
   hl:'What stands out',total:'Total',perDay:'Avg per working day',proj:'Month-end forecast',wd:'working days',fri:'Friday',btb:'Orders vs shipments',bundle:'Avg bundle weight',kg:'kg',p7share:'P7 share of extrusion',paintShare:'Painted share of shipments',best:'Strongest day',worst:'Weakest day',
   metric:'Figure',chooseMonth:'Pick a month',chooseDay:'Pick a day',chooseMetric:'Pick a figure',same:'Same point in month',chg:'Change',
   daily:'Daily',ma:'5-working-day moving avg',weekday:'Average by weekday',months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-  monthsL:['January','February','March','April','May','June','July','August','September','October','November','December'],days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],partial:'partial',draft:'Draft 2 - December 2025 to date'}};
+  monthsL:['January','February','March','April','May','June','July','August','September','October','November','December'],days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],partial:'partial',draft:''}};
 let lang='he'; try{lang=localStorage.getItem('kbd-lang')||'he'}catch(e){}
 const st={month:null,day:null,metric:'ext',ym:'ext',ca:null,cb:null,per:3};
 const $=s=>document.querySelector(s), app=$('#app');
@@ -176,97 +178,99 @@ function insights(m){
  if(b.length)out.push(['g',`${tr('best')} (${mn('ext')}): ${dlabel(b[0])} - ${fmt(val(b[0],'ext'))} ${tr('t')}`]);
  return `<ul class="ins">${out.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`;
 }
-function chips(list,cur,attr){return `<div class="chips${['mm','dm','day','ca','cb'].includes(attr)?' row':''}">${list.map(([v,l])=>`<button data-${attr}="${v}" aria-pressed="${v==cur}">${l}</button>`).join('')}</div>`}
-function barRows(ds,k,max){max=max||Math.max(...ds.map(d=>val(d,k)),1);return `<div class="bars">${ds.map(d=>`<div class="bar"><span>${dlabel(d)}</span><i class="${isWD(d)?'':'f'}" style="width:${val(d,k)/max*100}%"></i><span class="num">${fv(k,val(d,k))}</span></div>`).join('')}</div>`}
-
+function chips(list,cur,attr){return `<div class="chips${['mm','dm','day','ca','cb','per'].includes(attr)?' row':''}">${list.map(([v,l])=>`<button data-${attr}="${v}" aria-pressed="${v==cur}">${l}</button>`).join('')}</div>`}
+function barRows(rows,k,dim){const max=Math.max(...rows.map(r=>r[1]),1);return `<div class="bars">${rows.map(([l,v,f])=>`<div class="bar"><span>${l}</span><i class="${f?'f':''}" style="width:${v/max*100}%"></i><span class="num">${fv(k,v)}</span></div>`).join('')}</div>`}
+const he=()=>lang=='he';
 const G={
- ext:{t:['יוצר (סה"כ)','Extruded (total)'],it:['ext','p7','p8']},
- sh:{t:['נשלח ללקוחות','Shipped to customers'],it:['sh','shp','shm','shb'],x:{t:['צביעה והעברות','Painting & transfers'],it:['tpt','tpb','tpc','cb']}},
+ ext:{t:['יוצר','Extruded'],it:['ext','p7','p8']},
+ sh:{t:['נשלח ללקוחות','Shipped to customers'],it:['sh','shp','shm','shb'],x:{t:['צביעה והעברות','Painting & transfers'],it:['tpt','tpb','cb']}},
  pk:{t:['נארז','Packed'],it:['pk','bun']},
  ord:{t:['הוזמן','Ordered'],it:['ord','sh']}};
-function smart(g,ds){const S=k=>sum(ds,k),o=[];const he=lang=='he';
- if(g=='ext'&&S('ext'))o.push(he?`חלוקה: P8 ${fmt(S('p8')/S('ext')*100,0)}% · P7 ${fmt(S('p7')/S('ext')*100,0)}%`:`Split: P8 ${fmt(S('p8')/S('ext')*100,0)}% · P7 ${fmt(S('p7')/S('ext')*100,0)}%`);
- if(g=='sh'&&S('sh'))o.push(he?`צבוע מכרמיאל ${fmt(S('shp')/S('sh')*100,0)}% · MF מכרמיאל ${fmt(S('shm')/S('sh')*100,0)}% · מברקן ${fmt(S('shb')/S('sh')*100,0)}%`:`Painted Carmiel ${fmt(S('shp')/S('sh')*100,0)}% · MF Carmiel ${fmt(S('shm')/S('sh')*100,0)}% · Barkan ${fmt(S('shb')/S('sh')*100,0)}%`);
+const GK=['ext','sh','pk','ord'];
+// period helpers
+const yDates=y=>DATES.filter(d=>d.startsWith(y));
+const ctxDates=c=>c.k=='day'?[c.d]:c.k=='month'?mDates(c.m):c.k=='year'?yDates(c.y):mDates(c.b);
+const ctxLabel=c=>c.k=='day'?dlabel(c.d):c.k=='month'?mName(c.m)+(isComplete(c.m)?'':' - '+tr('mtd')):c.k=='year'?(he()?'שנת ':'Year ')+c.y:`${mName(c.b)} ${he()?'מול':'vs'} ${mName(c.a)}`;
+const yAvg=(y,k)=>{const w=yDates(y).filter(isWD);return w.length?sum(w,k)/w.length:0};
+function figs(c,k){ // -> [big value, [small lines]]
+ const L=(a,b)=>`<span>${a}: <span class="num">${b}</span></span>`;
+ if(c.k=='day'){const s=monthStats(c.d.slice(0,7));return [fv(k,val(c.d,k)),[`<span>${he()?'מול יום ממוצע':'vs avg day'} </span>${cmpTag(val(c.d,k),s.avg[k])}`,L(he()?'מתחילת חודש':'Month so far',fv(k,s.tot[k]))]]}
+ if(c.k=='month'){const s=monthStats(c.m),i=MONTHS.indexOf(c.m),p=i>0?monthStats(MONTHS[i-1]):null;
+  const l=[L(he()?'ליום עבודה':'Per day',fv(k,s.avg[k]))];
+  if(!isComplete(c.m)&&s.remW>0)l.push(L(he()?'תחזית':'Forecast',fmt(s.proj[k],0)));
+  else if(p)l.push(`<span>${he()?'מול חודש קודם':'vs last month'} </span>${cmpTag(s.avg[k],p.avg[k])}`);
+  return [fmt(s.tot[k],0),l]}
+ if(c.k=='year'){const ds=yDates(c.y);return [fmt(sum(ds,k),0),[L(he()?'ליום עבודה':'Per day',fv(k,yAvg(c.y,k)))]]}
+ const a=monthStats(c.a),b=monthStats(c.b);return [fv(k,b.avg[k]),[L(tr('monthsL')[+c.a.slice(5)-1]+' '+c.a.slice(2,4),fv(k,a.avg[k])),`<span>${tr('chg')} </span>${cmpTag(b.avg[k],a.avg[k])}`]];
+}
+function tile(title,k,c,attr){const [b,l]=figs(c,k);return `<button class="kpi" ${attr}><span class="kh">${title}<i>${he()?'‹':'›'}</i></span><b class="num">${b}</b>${l.join('<br>')}</button>`}
+const gTiles=c=>`<div class="kpis">${GK.map(g=>tile(G[g].t[he()?0:1],G[g].it[0],c,`data-g="${g}"`)).join('')}</div><p class="note">${he()?'לחץ על ריבוע לפירוט':'Tap a box for details'}</p>`;
+function smart(g,ds){const S=k=>sum(ds,k),o=[],H=he(),P=(a,b)=>fmt(S(a)/S(b)*100,0)+'%';
+ if(g=='ext'&&S('ext'))o.push(H?`חלוקה: P8 ${P('p8','ext')} · P7 ${P('p7','ext')}`:`Split: P8 ${P('p8','ext')} · P7 ${P('p7','ext')}`);
+ if(g=='sh'&&S('sh'))o.push(H?`צבוע ${P('shp','sh')} · MF ${P('shm','sh')} · ברקן ${P('shb','sh')}`:`Painted ${P('shp','sh')} · MF ${P('shm','sh')} · Barkan ${P('shb','sh')}`);
  if(g=='pk'&&S('bun'))o.push(`${tr('bundle')}: ${fmt(S('pk')*1000/S('bun'),0)} ${tr('kg')}`);
- if(g=='ord'&&S('sh'))o.push(`${tr('btb')}: ${fmt(S('ord')/S('sh'),2)} - ${S('ord')<S('sh')?(he?'צבר ההזמנות מצטמק':'backlog shrinking'):(he?'צבר ההזמנות גדל':'backlog growing')}`);
- return o.map(x=>`<li>${x}</li>`).join('')}
+ if(g=='ord'&&S('sh'))o.push(`${tr('btb')}: ${fmt(S('ord')/S('sh'),2)} - ${S('ord')<S('sh')?(H?'צבר ההזמנות מצטמק':'backlog shrinking'):(H?'צבר ההזמנות גדל':'backlog growing')}`);
+ if(g=='ord')o.push(H?'הדוח לא מפרט הזמנות לפי צבוע / MF - רק סה"כ':'The report gives orders as a total only - no painted / mill split');
+ return o.length?`<ul class="ins">${o.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+function insights(m,max){
+ const s=monthStats(m),out=[],H=he();
+ const btb=s.tot.sh?s.tot.ord/s.tot.sh:0;
+ out.push([btb<.85?'r':btb>1.05?'g':'a',H?`הזמנות מול משלוחים ${fmt(btb,2)} - ${btb<1?'צבר ההזמנות מצטמק':'צבר ההזמנות גדל'}`:`Orders vs shipments ${fmt(btb,2)} - ${btb<1?'backlog shrinking':'backlog growing'}`]);
+ if(s.remW>0)out.push(['a',H?`בקצב הנוכחי: כ-${fmt(s.proj.ext,0)} טון יוצר, ${fmt(s.proj.sh,0)} טון נשלח עד סוף החודש`:`At this pace: about ${fmt(s.proj.ext,0)} t extruded, ${fmt(s.proj.sh,0)} t shipped by month end`]);
+ const i=MONTHS.indexOf(m);
+ if(i>0){const p=monthStats(MONTHS[i-1]);for(const k of ['ext','sh','ord']){const r=s.avg[k]/p.avg[k]-1;if(Math.abs(r)>=.05)out.push([r>0?'g':'r',H?`${mn(k)} ליום עבודה ${pct(r)} מול ${tr('monthsL')[+MONTHS[i-1].slice(5)-1]}`:`${mn(k)} per working day ${pct(r)} vs ${tr('monthsL')[+MONTHS[i-1].slice(5)-1]}`])}}
+ const ly=(+m.slice(0,4)-1)+m.slice(4);
+ if(MONTHS.includes(ly)){const p=monthStats(ly);out.push([s.avg.ext>=p.avg.ext?'g':'r',H?`יוצר ליום עבודה ${pct(s.avg.ext/p.avg.ext-1)} מול ${mName(ly)}`:`Extruded per working day ${pct(s.avg.ext/p.avg.ext-1)} vs ${mName(ly)}`])}
+ return `<ul class="ins">${out.slice(0,max||9).map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`;
+}
+const backBtn=()=>`<button class="home" data-home="1">${he()?'→ חזרה':'← Back'}</button>`;
 const V={
 grp(){
- const g=st.g, d=lastWD(), m=d.slice(0,7), s=monthStats(m), he=lang=='he';
- const card=k=>`<button class="kpi" data-tr="${k}"><span class="kh">${mn(k)}<i>${he?'‹':'›'}</i></span><b class="num">${fv(k,val(d,k))}</b><span>${tr('vsAvg')} </span>${cmpTag(val(d,k),s.avg[k])}<br><span>${tr('mtd')}: <span class="num">${fv(k,s.tot[k])}</span></span></button>`;
- const last=s.wds.filter(x=>x<=d).slice(-10), k0=G[g].it[0];
- return `<section class="hero"><h2>${G[g].t[he?0:1]} - ${dlabel(d)}</h2><div class="gbtn">${G[g].it.map(card).join('')}</div>
- <ul class="ins" style="margin-top:12px">${smart(g,[d])}</ul></section>
- ${G[g].x?`<section class="sec"><h2>${G[g].x.t[he?0:1]}</h2><div class="gbtn">${G[g].x.it.map(card).join('')}</div></section>`:''}
- <section class="sec"><h2>${mName(m)} - ${tr('mtd')}</h2><ul class="ins">${smart(g,s.ds)}</ul>
- <h3>${mn(k0)} - ${he?'10 ימי עבודה אחרונים':'last 10 working days'}</h3>${barRows(last,k0)}</section>
- <p class="note">${he?'לחץ על ריבוע לגרף המגמה שלו':'Tap a box to see its trend chart'}</p>
- <button class="home" data-home="1">${he?'→ חזרה למסך הראשי':'← Back to home'}</button>`},
+ const g=st.g, c=st.ctx||{k:'day',d:lastWD()}, H=he(), ds=ctxDates(c), k0=G[g].it[0];
+ const cards=it=>`<div class="kpis">${it.map(k=>tile(mn(k),k,c,`data-tr="${k}"`)).join('')}</div>`;
+ let bars='';
+ if(c.k=='day'){const s=monthStats(c.d.slice(0,7));bars=[H?'10 ימי עבודה אחרונים':'Last 10 working days',barRows(DATES.filter(x=>isWD(x)&&x<=c.d).slice(-10).map(x=>[dlabel(x),val(x,k0)]),k0)]}
+ if(c.k=='month')bars=[H?'יום אחרי יום':'Day by day',barRows(mDates(c.m).filter(isWD).map(x=>[dlabel(x),val(x,k0)]),k0)];
+ if(c.k=='year')bars=[H?'ממוצע ליום עבודה, לפי חודש':'Avg per working day, by month',barRows(MONTHS.filter(m=>m.startsWith(c.y)).map(m=>[tr('months')[+m.slice(5)-1],monthStats(m).avg[k0],!isComplete(m)]),k0)];
+ if(c.k=='cmp')bars=[tr('perDay'),barRows([[tr('months')[+c.a.slice(5)-1]+' '+c.a.slice(2,4),monthStats(c.a).avg[k0]],[tr('months')[+c.b.slice(5)-1]+' '+c.b.slice(2,4),monthStats(c.b).avg[k0]]],k0)];
+ return `<section class="hero"><h2>${G[g].t[H?0:1]}</h2><p class="note" style="margin:0 0 10px">${ctxLabel(c)}</p>${cards(G[g].it)}${smart(g,ds)?'<div style="margin-top:12px">'+smart(g,ds)+'</div>':''}</section>
+ ${G[g].x?`<section class="sec"><h2>${G[g].x.t[H?0:1]}</h2>${cards(G[g].x.it)}</section>`:''}
+ <section class="sec"><h2>${mn(k0)} - ${bars[0]}</h2>${bars[1]}</section>
+ <p class="note">${H?'לחץ על ריבוע לגרף המגמה שלו':'Tap a box for its trend chart'}</p>${backBtn()}`},
 home(){
- const d=lastWD(), m=RUN.d.slice(0,7), s=monthStats(m);
- const mi=d.slice(0,7)==m?s:monthStats(d.slice(0,7));
- const k4=['ext','sh','pk','ord'];
- return `<section class="hero"><h2>${tr('lastDay')}: ${dlabel(d)}</h2>
- <div class="kpis">${k4.map(k=>`<button class="kpi" data-g="${k}"><span class="kh">${G[k].t[lang=='he'?0:1]}<i>${lang=='he'?'‹':'›'}</i></span><b class="num">${fv(k,val(d,k))}</b><span>${tr('vsAvg')} </span>${cmpTag(val(d,k),mi.avg[k],false)}</button>`).join('')}</div><p class="note">${lang=='he'?'לחץ על ריבוע לפירוט':'Tap a box for details'}</p></section>
+ const d=lastWD(), m=RUN.d.slice(0,7); st.cur={k:'day',d};
+ return `<section class="hero"><h2>${tr('lastDay')}: ${dlabel(d)}</h2>${gTiles(st.cur)}</section>
  <nav class="menu">${[['today',1],['month',1],['day',1],['cmp',1],['year',1],['trend',1],['about',0]].map(([v,a])=>`<button data-go="${v}" class="${a?'':'alt'}"><b>${tr('m_'+v)}</b><span>${tr('m_'+v+'_s')}</span></button>`).join('')}</nav>
- <section class="sec"><h2>${tr('hl')} - ${mName(m)} (${tr('mtd')})</h2>${insights(m)}</section>
- <p class="note">${tr('draft')}</p>`},
+ <section class="sec"><h2>${tr('hl')} - ${mName(m)}</h2>${insights(m,3)}</section>`},
 today(){st.day=lastWD();return V.day()},
 day(){
- const d=st.day||lastWD(), m=d.slice(0,7), s=monthStats(m);
- const list=mDates(m).filter(x=>val(x,'ext')+val(x,'sh')+val(x,'pk')+val(x,'ord')>0).map(x=>[x,dlabel(x)]);
- const bw=val(d,'bun')?val(d,'pk')*1000/val(d,'bun'):0;
- return `<section class="sec"><h2>${tr('chooseMonth')}</h2>${chips(MONTHS.map(x=>[x,mName(x)]),m,'dm')}
- <h3>${tr('chooseDay')}</h3>${chips(list,d,'day')}</section>
- <section class="sec"><h2>${dlabel(d)}${isWD(d)?'':' ('+tr('fri')+')'}</h2>
- <table class="stack"><thead><tr><th>${tr('metric')}</th><th>${tr('daily')}</th><th>${tr('perDay')}</th><th>${tr('chg')}</th></tr></thead><tbody>
- ${ORDER.map(k=>`<tr><td>${mn(k)}</td><td class="n num">${fv(k,val(d,k))}</td><td class="n num">${fv(k,s.avg[k])}</td><td class="n">${isWD(d)?cmpTag(val(d,k),s.avg[k]):''}</td></tr>`).join('')}
- </tbody></table>
- <p class="note">${tr('bundle')}: <span class="num">${fmt(bw,0)}</span> ${tr('kg')} · ${tr('btb')}: <span class="num">${val(d,'sh')?fmt(val(d,'ord')/val(d,'sh'),2):'-'}</span></p></section>`},
+ const d=st.day||lastWD(), m=d.slice(0,7); st.cur={k:'day',d};
+ const list=mDates(m).filter(x=>isWD(x)||isFri(x)).map(x=>[x,dlabel(x)]);
+ return `<section class="sec"><h2>${tr('chooseDay')}</h2>${chips(MONTHS.map(x=>[x,tr('months')[+x.slice(5)-1]+' '+x.slice(2,4)]),m,'dm')}${chips(list,d,'day')}</section>
+ <section class="hero"><h2>${dlabel(d)}${isFri(d)?' ('+tr('fri')+')':''}</h2>${gTiles(st.cur)}</section>`},
 month(){
- const m=st.month||MONTHS[MONTHS.length-1], s=monthStats(m), cur=!isComplete(m);
- const bw=s.tot.bun?s.tot.pk*1000/s.tot.bun:0;
- return `<section class="sec"><h2>${tr('chooseMonth')}</h2>${chips(MONTHS.map(x=>[x,mName(x)]),m,'mm')}</section>
- <section class="sec"><h2>${mName(m)}${cur?' - '+tr('mtd'):''}</h2>
- <p class="note">${s.wds.length} ${tr('wd')} + ${s.fr.length} ${tr('fri')}${cur?` · ${s.remW} ${tr('wd')} ${lang=='he'?'נותרו':'left'}`:''}</p>
- <div class="kpis">${['ext','sh','pk','ord'].map(k=>`<div class="kpi"><span>${mn(k)}</span><b class="num">${fmt(s.tot[k],0)}</b><span>${tr('perDay')}: <span class="num">${fv(k,s.avg[k])}</span></span>${cur?`<br><span>${tr('proj')}: <span class="num">${fmt(s.proj[k],0)}</span></span>`:''}</div>`).join('')}</div></section>
- <section class="sec"><h2>${tr('hl')}</h2>${insights(m)}</section>
- <section class="sec"><h2>${tr('total')}</h2><table class="stack"><thead><tr><th>${tr('metric')}</th><th>${tr('total')}</th><th>${tr('perDay')}</th>${cur?`<th>${tr('proj')}</th>`:''}</tr></thead><tbody>
- ${ORDER.map(k=>`<tr><td>${mn(k)}</td><td class="n num">${fv(k,s.tot[k])}</td><td class="n num">${fv(k,s.avg[k])}</td>${cur?`<td class="n num">${fmt(s.proj[k],0)}</td>`:''}</tr>`).join('')}</tbody></table>
- <p class="note">${tr('bundle')}: <span class="num">${fmt(bw,0)}</span> ${tr('kg')} · ${tr('p7share')}: <span class="num">${fmt(s.tot.p7/s.tot.ext*100,0)}%</span> · ${tr('btb')}: <span class="num">${fmt(s.tot.ord/s.tot.sh,2)}</span></p></section>
- <section class="sec"><h2>${mn('ext')} - ${tr('daily')}</h2>${barRows(s.ds,'ext')}</section>`},
+ const m=st.month||MONTHS[MONTHS.length-1], s=monthStats(m); st.cur={k:'month',m};
+ return `<section class="sec"><h2>${tr('chooseMonth')}</h2>${chips(MONTHS.map(x=>[x,tr('months')[+x.slice(5)-1]+' '+x.slice(2,4)]),m,'mm')}</section>
+ <section class="hero"><h2>${ctxLabel(st.cur)}</h2><p class="note" style="margin:0 0 10px">${s.wds.length} ${tr('wd')}${isComplete(m)?'':` · ${s.remW} ${he()?'נותרו':'left'}`}</p>${gTiles(st.cur)}</section>
+ <section class="sec"><h2>${tr('hl')}</h2>${insights(m,4)}</section>`},
 cmp(){
- const ms=[st.ca||MONTHS[MONTHS.length-2],st.cb||MONTHS[MONTHS.length-1]], a=monthStats(ms[0]), b=monthStats(ms[1]); const n=Math.min(b.wds.length,a.wds.length);
- const pick=`<section class="sec"><h2>${lang=='he'?'חודש א׳':'Month A'}</h2>${chips(MONTHS.map(x=>[x,tr('months')[+x.slice(5)-1]+' '+x.slice(2,4)]),ms[0],'ca')}<h3>${lang=='he'?'מול חודש ב׳':'vs month B'}</h3>${chips(MONTHS.map(x=>[x,tr('months')[+x.slice(5)-1]+' '+x.slice(2,4)]),ms[1],'cb')}</section>`;
- const cut=(o)=>{const w=o.wds.slice(0,n),e=w[w.length-1]||'';return o.ds.filter(d=>d<=e)}, aS=cut(a), bS=cut(b), sameA=k=>sum(aS,k), sameB=k=>sum(bS,k);
- const head=`<tr><th>${tr('metric')}</th><th>${mName(ms[0])}</th><th>${mName(ms[1])}</th><th>${tr('chg')}</th></tr>`;
- const wk=[0,1,2,3,4];
- return pick+`<section class="sec"><h2>${tr('perDay')}</h2><table class="stack"><thead>${head}</thead><tbody>
- ${ORDER.map(k=>`<tr><td>${mn(k)}</td><td class="n num">${fv(k,a.avg[k])}</td><td class="n num">${fv(k,b.avg[k])}</td><td class="n">${cmpTag(b.avg[k],a.avg[k])}</td></tr>`).join('')}</tbody></table></section>
- <section class="sec"><h2>${tr('same')} (${n} ${tr('wd')})</h2><table class="stack"><thead>${head}</thead><tbody>
- ${ORDER.map(k=>`<tr><td>${mn(k)}</td><td class="n num">${fv(k,sameA(k))}</td><td class="n num">${fv(k,sameB(k))}</td><td class="n">${cmpTag(sameB(k),sameA(k))}</td></tr>`).join('')}</tbody></table></section>
- <section class="sec"><h2>${tr('weekday')} - ${mn('ext')}</h2>
- ${(()=>{const all=DATES.filter(isWD);const av=wk.map(w=>{const ds=all.filter(d=>wdN(d)==w);return ds.length?sum(ds,'ext')/ds.length:0});const mx=Math.max(...av);return `<div class="bars">${wk.map((w,i)=>`<div class="bar"><span>${tr('days')[w]}</span><i style="width:${av[i]/mx*100}%"></i><span class="num">${fmt(av[i])}</span></div>`).join('')}</div>`})()}</section>`},
+ const a=st.ca||MONTHS[MONTHS.length-2], b=st.cb||MONTHS[MONTHS.length-1]; st.cur={k:'cmp',a,b};
+ const ml=x=>tr('months')[+x.slice(5)-1]+' '+x.slice(2,4);
+ return `<section class="sec"><h2>${he()?'השווה את':'Compare'}</h2>${chips(MONTHS.map(x=>[x,ml(x)]),b,'cb')}<h3>${he()?'מול':'with'}</h3>${chips(MONTHS.map(x=>[x,ml(x)]),a,'ca')}</section>
+ <section class="hero"><h2>${tr('perDay')}</h2><p class="note" style="margin:0 0 10px">${ctxLabel(st.cur)}</p>${gTiles(st.cur)}</section>`},
 year(){
- const y=RUN.d.slice(0,4), ys=MONTHS.filter(m=>m.startsWith(y)), k=st.ym;
- const all=ys.flatMap(mDates), wd=all.filter(isWD).length;
- const S=MONTHS.map(m=>[m,monthStats(m)]), mx=Math.max(...S.map(([m,s])=>s.avg[k]),1);
- const ml=m=>tr('months')[+m.slice(5)-1]+' '+m.slice(2,4);
- return `<section class="sec"><h2>${lang=='he'?'מתחילת השנה':'Year to date'} ${y}</h2>
- <p class="note">${wd} ${tr('wd')} · ${lang=='he'?'נכון ל-':'to '}${dlabel(lastWD())}</p>
- <div class="kpis">${['ext','sh','pk','ord'].map(q=>`<div class="kpi"><span>${mn(q)}</span><b class="num">${fmt(sum(all,q),0)}</b><span>${tr('perDay')}: <span class="num">${fv(q,sum(all.filter(isWD),q)/wd)}</span></span></div>`).join('')}</div>
- <p class="note">${tr('btb')}: <span class="num">${fmt(sum(all,'ord')/sum(all,'sh'),2)}</span> · ${tr('p7share')}: <span class="num">${fmt(sum(all,'p7')/sum(all,'ext')*100,0)}%</span> · ${tr('bundle')}: <span class="num">${fmt(sum(all,'pk')*1000/sum(all,'bun'),0)}</span> ${tr('kg')}</p></section>
- <section class="sec"><h2>${tr('chooseMetric')}</h2>${chips(ORDER.map(x=>[x,mn(x)]),k,'ym')}</section>
- <section class="sec"><h2>${mn(k)} - ${tr('perDay')}, ${lang=='he'?'לפי חודש':'by month'}</h2>
- <div class="bars">${S.map(([m,s])=>`<div class="bar"><span>${ml(m)}</span><i class="${isComplete(m)?'':'f'}" style="width:${s.avg[k]/mx*100}%"></i><span class="num">${fv(k,s.avg[k])}</span></div>`).join('')}</div>
- <p class="note">${lang=='he'?'עמודה אפורה = חודש חלקי':'grey bar = partial month'}</p></section>
- <section class="sec"><h2>${lang=='he'?'טבלת חודשים':'Months table'} (${tr('total')})</h2><div class="scroll"><table><thead><tr><th>${lang=='he'?'חודש':'Month'}</th><th>${lang=='he'?'ימי ע׳':'WD'}</th>${['ext','sh','ord','pk'].map(q=>`<th>${mn(q)}</th>`).join('')}</tr></thead><tbody>
- ${S.map(([m,s])=>`<tr><td>${ml(m)}</td><td class="n num">${s.wds.length}</td>${['ext','sh','ord','pk'].map(q=>`<td class="n num">${fmt(s.tot[q],0)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`},
+ const y=RUN.d.slice(0,4); st.cur={k:'year',y};
+ const ms=MONTHS.filter(m=>m.startsWith(y)&&isComplete(m)).map(m=>[m,monthStats(m).avg.ext]).sort((p,q)=>q[1]-p[1]);
+ const H=he(), all=yDates(y);
+ const ins=[[ '',`${tr('btb')}: ${fmt(sum(all,'ord')/sum(all,'sh'),2)}`]];
+ if(ms.length){ins.push(['g',(H?'החודש החזק (יוצר ליום): ':'Strongest month (extruded/day): ')+mName(ms[0][0])+' - '+fmt(ms[0][1])]);ins.push(['r',(H?'החודש החלש: ':'Weakest month: ')+mName(ms[ms.length-1][0])+' - '+fmt(ms[ms.length-1][1])])}
+ return `<section class="hero"><h2>${ctxLabel(st.cur)} - ${H?'מתחילת השנה':'year to date'}</h2>${gTiles(st.cur)}</section>
+ <section class="sec"><h2>${tr('hl')}</h2><ul class="ins">${ins.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul></section>`},
 trend(){
- const k=st.metric;
- return `<section class="sec"><h2>${tr('chooseMetric')}</h2>${chips(ORDER.map(x=>[x,mn(x)]),k,'mt')}<h3>${lang=='he'?'תקופה':'Period'}</h3>${chips([[3,lang=='he'?'3 חודשים':'3 months'],[6,lang=='he'?'6 חודשים':'6 months'],[0,lang=='he'?'הכל':'All']],st.per,'per')}</section>
- <section class="sec"><h2>${mn(k)} - ${tr('daily')}</h2><svg class="chart" id="ch" role="img"></svg>
- <p class="note"><span style="color:var(--acc)">━</span> ${tr('ma')} · ${lang=='he'?'עמודות אפורות = שישי/שבת':'grey bars = Fri/Sat'}</p></section>`},
+ const k=st.metric, g=GK.find(x=>G[x].it.includes(k)||G[x].x&&G[x].x.it.includes(k))||'ext', items=[...G[g].it,...(G[g].x?G[g].x.it:[])].filter((x,i,a)=>a.indexOf(x)==i);
+ return `<section class="sec">${chips(GK.map(x=>[x,G[x].t[he()?0:1]]),g,'tg')}<h3>${he()?'נתון':'Figure'}</h3>${chips(items.map(x=>[x,mn(x)]),k,'mt')}<h3>${he()?'תקופה':'Period'}</h3>${chips([[3,he()?'3 חודשים':'3 months'],[6,he()?'6 חודשים':'6 months'],[0,he()?'הכל':'All']],st.per,'per')}</section>
+ <section class="sec"><h2>${mn(k)}</h2><svg class="chart" id="ch" role="img"></svg>
+ <p class="note"><span style="color:var(--acc)">━</span> ${tr('ma')} · ${he()?'אפור = שישי/שבת':'grey = Fri/Sat'}</p></section>`},
 about(){
  return lang=='he'?`<section class="sec"><h2>מקור הנתונים</h2>
  <p>הדוח "דו"ח בוקר לחודש נוכחי" נשלח אוטומטית מפריוריטי (priority@klil.co.il) כל בוקר בשעה 07:15. כל דוח מכיל טבלה יומית מתחילת החודש: הוזמן, יוצר (P7, P8), נארז (טון וחבילות), נשלח לצביעה, נשלח מכרמיאל לברקן ונשלח ללקוחות לפי מסלול.</p>
@@ -287,8 +291,9 @@ function drawChart(){
  const w=ds.filter(isWD); let pts=[];
  w.forEach((d,j)=>{if(j>=4){const a=w.slice(j-4,j+1).reduce((s,q)=>s+val(q,k),0)/5;pts.push(`${x(ds.indexOf(d))+bw/2},${y(a)}`)}});
  h+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
- let lx=-99; ds.forEach((d,i)=>{if(dt(d).getDate()==1){const lab=n>90?tr('months')[dt(d).getMonth()]:mName(d.slice(0,7));if(x(i)-lx>(n>90?34:90)){h+=`<text x="${x(i)+2}" y="${H-6}" font-size="13" fill="var(--mut)">${lab}</text>`;lx=x(i)}h+=`<line x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-pb}" stroke="var(--line)"/>`}});
- h+=`<text x="${rtl?W-4:4}" y="16" font-size="13" fill="var(--mut)" text-anchor="${rtl?'end':'start'}">${fv(k,mx)}</text>`;
+ let lx=-99; ds.forEach((d,i)=>{if(dt(d).getDate()==1){const lab=tr('months')[dt(d).getMonth()];if(x(i)-lx>34){h+=`<text x="${x(i)+2}" y="${H-6}" font-size="14" font-weight="700" fill="var(--ink)">${lab}</text>`;lx=x(i)}h+=`<line x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-pb}" stroke="var(--line)"/>`}});
+ h+=`<text x="${rtl?W-4:4}" y="17" font-size="16" font-weight="800" fill="var(--ink)" text-anchor="${rtl?'end':'start'}">${fv(k,mx)}</text>`;
+ const ld=[...ds].reverse().find(isWD); if(ld)h+=`<text x="${W-4}" y="17" font-size="16" font-weight="800" fill="var(--acc)" text-anchor="end">${dlabel(ld)}: ${fv(k,val(ld,k))}</text>`;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=h;
 }
 const chartRO=new ResizeObserver(()=>drawChart());
@@ -310,14 +315,15 @@ document.addEventListener('click',e=>{
  if(t.id=='lang'){lang=lang=='he'?'en':'he';try{localStorage.setItem('kbd-lang',lang)}catch(e){}return render()}
  if(t.id=='back'){location.hash='home';return}
  const ds=t.dataset;
- if(ds.g){location.hash='g-'+ds.g;return}
- if(ds.home){location.hash='home';return}
+ if(ds.g){st.ctx=st.cur;st.from=location.hash||'#home';location.hash='g-'+ds.g;return}
+ if(ds.home){location.hash=(location.hash.startsWith('#g-')&&st.from)?st.from:'home';return}
  if(ds.tr){st.metric=ds.tr;st.per=3;location.hash='trend';return}
  if(ds.go){if(ds.go=='day')st.day=lastWD();location.hash=ds.go;return}
  if(ds.mm){st.month=ds.mm;return render()}
- if(ds.dm){const l=mDates(ds.dm).filter(isWD);st.day=l[l.length-1]&&val(l[l.length-1],'ext')+val(l[l.length-1],'sh')>0?l[l.length-1]:lastWD();if(!st.day.startsWith(ds.dm))st.day=[...l].reverse().find(x=>val(x,'ext')>0)||l[0];return render()}
+ if(ds.dm){const l=mDates(ds.dm).filter(isWD);st.day=l[l.length-1]||mDates(ds.dm)[0];return render()}
  if(ds.day){st.day=ds.day;return render()}
  if(ds.mt){st.metric=ds.mt;return render()}
+ if(ds.tg){st.metric=G[ds.tg].it[0];return render()}
  if(ds.ym){st.ym=ds.ym;return render()}
  if(ds.ca){st.ca=ds.ca;return render()}
  if(ds.cb){st.cb=ds.cb;return render()}
