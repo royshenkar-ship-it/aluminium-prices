@@ -49,6 +49,12 @@ main{padding:16px 0 40px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .kpi{background:var(--bg);border-radius:14px;padding:12px}
 .kpi b{display:block;font-size:30px;font-family:Rubik,sans-serif}
+button.kpi{border:2px solid var(--line);text-align:start;width:100%;display:block}
+button.kpi:active{border-color:var(--acc)}
+.kpi .kh{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--pri2);font-weight:800;font-size:18px;font-family:Rubik,Assistant,sans-serif}
+.kpi .kh i{font-style:normal;color:var(--acc);font-size:22px;line-height:1}
+.gbtn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home{display:block;width:100%;margin-top:16px;height:60px;border:0;border-radius:16px;background:var(--acc);color:#111;font-size:20px;font-weight:800}
 .kpi span{color:var(--mut);font-size:15px}
 .kpi em{font-style:normal;font-size:15px;font-weight:700}
 .up{color:var(--good)}.down{color:var(--bad)}
@@ -103,8 +109,8 @@ const M={
  ord:[12,'הוזמן','Ordered','t'], ext:[9,'יוצר (סה"כ)','Extruded (total)','t'], p7:[11,'יוצר P7','Extruded P7','t'], p8:[10,'יוצר P8','Extruded P8','t'],
  pk:[7,'נארז','Packed','t'], bun:[8,'חבילות שנארזו','Bundles packed','#'], sh:[3,'נשלח ללקוחות','Shipped to customers','t'],
  shp:[5,'ללקוחות - צבוע מכרמיאל','Shipped painted (Carmiel)','t'], shm:[6,'ללקוחות - MF מכרמיאל','Shipped mill finish (Carmiel)','t'], shb:[4,'ללקוחות - מברקן','Shipped from Barkan','t'],
- cb:[2,'מכרמיאל לברקן','Carmiel to Barkan','t'], tpb:[0,'לצביעה מברקן','To painting from Barkan','t'], tpc:[1,'לצביעה מכרמיאל','To painting from Carmiel','t']};
-const ORDER=['ord','ext','p7','p8','pk','bun','sh','shp','shm','shb','cb','tpb','tpc'];
+ cb:[2,'מכרמיאל לברקן','Carmiel to Barkan','t'], tpb:[0,'לצביעה מברקן','To painting from Barkan','t'], tpc:[1,'לצביעה מכרמיאל','To painting from Carmiel','t'], tpt:[-1,'נשלח לצביעה (סה"כ)','Sent to painting (total)','t']};
+const ORDER=['ord','ext','p7','p8','pk','bun','sh','shp','shm','shb','cb','tpt','tpb','tpc'];
 const L={he:{title:'קליל נתונים בסיסים',asof:'מעודכן לדוח פריוריטי',back:'→ ראשי',t:'טון',
   lastDay:'יום העבודה האחרון',mtd:'מתחילת החודש',vsAvg:'מול ממוצע יום עבודה',
   m_today:'היום האחרון',m_today_s:'יום עבודה אחרון במבט אחד',m_month:'סיכום חודשי',m_month_s:'סה״כ, ממוצע, תחזית',m_day:'סיכום יומי',m_day_s:'כל יום בפירוט',m_cmp:'השוואות',m_cmp_s:'חודש מול חודש',m_year:'שנתי',m_year_s:'מתחילת השנה, חודש מול חודש',m_trend:'מגמות',m_trend_s:'גרף לכל נתון',m_about:'הסבר',m_about_s:'מקור הנתונים ושיטה',
@@ -136,7 +142,7 @@ const pct=v=>'<span class="num">'+(v>0?'+':'')+fmt(v*100,0)+'%</span>';
 const dlabel=s=>{const d=dt(s);return tr('days')[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
 const DATES=Object.keys(DATA).sort();
 const MONTHS=[...new Set(DATES.map(d=>d.slice(0,7)))];
-const val=(d,k)=>DATA[d]?DATA[d][M[k][0]]:0;
+const val=(d,k)=>!DATA[d]?0:M[k][0]<0?Math.round((DATA[d][0]+DATA[d][1])*10)/10:DATA[d][M[k][0]];
 const mDates=m=>DATES.filter(d=>d.startsWith(m));
 const sum=(ds,k)=>ds.reduce((a,d)=>a+val(d,k),0);
 const lastWD=()=>[...DATES].reverse().find(d=>isWD(d)&&val(d,'ext')+val(d,'sh')>0);
@@ -173,13 +179,35 @@ function insights(m){
 function chips(list,cur,attr){return `<div class="chips${['mm','dm','day','ca','cb'].includes(attr)?' row':''}">${list.map(([v,l])=>`<button data-${attr}="${v}" aria-pressed="${v==cur}">${l}</button>`).join('')}</div>`}
 function barRows(ds,k,max){max=max||Math.max(...ds.map(d=>val(d,k)),1);return `<div class="bars">${ds.map(d=>`<div class="bar"><span>${dlabel(d)}</span><i class="${isWD(d)?'':'f'}" style="width:${val(d,k)/max*100}%"></i><span class="num">${fv(k,val(d,k))}</span></div>`).join('')}</div>`}
 
+const G={
+ ext:{t:['יוצר (סה"כ)','Extruded (total)'],it:['ext','p7','p8']},
+ sh:{t:['נשלח ללקוחות','Shipped to customers'],it:['sh','shp','shm','shb'],x:{t:['צביעה והעברות','Painting & transfers'],it:['tpt','tpb','tpc','cb']}},
+ pk:{t:['נארז','Packed'],it:['pk','bun']},
+ ord:{t:['הוזמן','Ordered'],it:['ord','sh']}};
+function smart(g,ds){const S=k=>sum(ds,k),o=[];const he=lang=='he';
+ if(g=='ext'&&S('ext'))o.push(he?`חלוקה: P8 ${fmt(S('p8')/S('ext')*100,0)}% · P7 ${fmt(S('p7')/S('ext')*100,0)}%`:`Split: P8 ${fmt(S('p8')/S('ext')*100,0)}% · P7 ${fmt(S('p7')/S('ext')*100,0)}%`);
+ if(g=='sh'&&S('sh'))o.push(he?`צבוע מכרמיאל ${fmt(S('shp')/S('sh')*100,0)}% · MF מכרמיאל ${fmt(S('shm')/S('sh')*100,0)}% · מברקן ${fmt(S('shb')/S('sh')*100,0)}%`:`Painted Carmiel ${fmt(S('shp')/S('sh')*100,0)}% · MF Carmiel ${fmt(S('shm')/S('sh')*100,0)}% · Barkan ${fmt(S('shb')/S('sh')*100,0)}%`);
+ if(g=='pk'&&S('bun'))o.push(`${tr('bundle')}: ${fmt(S('pk')*1000/S('bun'),0)} ${tr('kg')}`);
+ if(g=='ord'&&S('sh'))o.push(`${tr('btb')}: ${fmt(S('ord')/S('sh'),2)} - ${S('ord')<S('sh')?(he?'צבר ההזמנות מצטמק':'backlog shrinking'):(he?'צבר ההזמנות גדל':'backlog growing')}`);
+ return o.map(x=>`<li>${x}</li>`).join('')}
 const V={
+grp(){
+ const g=st.g, d=lastWD(), m=d.slice(0,7), s=monthStats(m), he=lang=='he';
+ const card=k=>`<button class="kpi" data-tr="${k}"><span class="kh">${mn(k)}<i>${he?'‹':'›'}</i></span><b class="num">${fv(k,val(d,k))}</b><span>${tr('vsAvg')} </span>${cmpTag(val(d,k),s.avg[k])}<br><span>${tr('mtd')}: <span class="num">${fv(k,s.tot[k])}</span></span></button>`;
+ const last=s.wds.filter(x=>x<=d).slice(-10), k0=G[g].it[0];
+ return `<section class="hero"><h2>${G[g].t[he?0:1]} - ${dlabel(d)}</h2><div class="gbtn">${G[g].it.map(card).join('')}</div>
+ <ul class="ins" style="margin-top:12px">${smart(g,[d])}</ul></section>
+ ${G[g].x?`<section class="sec"><h2>${G[g].x.t[he?0:1]}</h2><div class="gbtn">${G[g].x.it.map(card).join('')}</div></section>`:''}
+ <section class="sec"><h2>${mName(m)} - ${tr('mtd')}</h2><ul class="ins">${smart(g,s.ds)}</ul>
+ <h3>${mn(k0)} - ${he?'10 ימי עבודה אחרונים':'last 10 working days'}</h3>${barRows(last,k0)}</section>
+ <p class="note">${he?'לחץ על ריבוע לגרף המגמה שלו':'Tap a box to see its trend chart'}</p>
+ <button class="home" data-home="1">${he?'→ חזרה למסך הראשי':'← Back to home'}</button>`},
 home(){
  const d=lastWD(), m=RUN.d.slice(0,7), s=monthStats(m);
  const mi=d.slice(0,7)==m?s:monthStats(d.slice(0,7));
  const k4=['ext','sh','pk','ord'];
  return `<section class="hero"><h2>${tr('lastDay')}: ${dlabel(d)}</h2>
- <div class="kpis">${k4.map(k=>`<div class="kpi"><span>${mn(k)}</span><b class="num">${fv(k,val(d,k))}</b><span>${tr('vsAvg')} </span>${cmpTag(val(d,k),mi.avg[k],false)}</div>`).join('')}</div></section>
+ <div class="kpis">${k4.map(k=>`<button class="kpi" data-g="${k}"><span class="kh">${G[k].t[lang=='he'?0:1]}<i>${lang=='he'?'‹':'›'}</i></span><b class="num">${fv(k,val(d,k))}</b><span>${tr('vsAvg')} </span>${cmpTag(val(d,k),mi.avg[k],false)}</button>`).join('')}</div><p class="note">${lang=='he'?'לחץ על ריבוע לפירוט':'Tap a box for details'}</p></section>
  <nav class="menu">${[['today',1],['month',1],['day',1],['cmp',1],['year',1],['trend',1],['about',0]].map(([v,a])=>`<button data-go="${v}" class="${a?'':'alt'}"><b>${tr('m_'+v)}</b><span>${tr('m_'+v+'_s')}</span></button>`).join('')}</nav>
  <section class="sec"><h2>${tr('hl')} - ${mName(m)} (${tr('mtd')})</h2>${insights(m)}</section>
  <p class="note">${tr('draft')}</p>`},
@@ -266,7 +294,7 @@ function drawChart(){
 const chartRO=new ResizeObserver(()=>drawChart());
 
 function render(){
- const v=(location.hash||'#home').slice(1), view=V[v]?v:'home';
+ let v=(location.hash||'#home').slice(1); if(v.startsWith('g-')&&G[v.slice(2)]){st.g=v.slice(2);v='grp'} const view=V[v]&&v!='grp'||v=='grp'&&st.g?v:'home';
  document.documentElement.lang=lang; document.documentElement.dir=lang=='he'?'rtl':'ltr';
  $('#title').textContent=tr('title'); document.title=L.he.title;
  $('#lang').textContent=lang=='he'?'EN':'עב';
@@ -282,6 +310,9 @@ document.addEventListener('click',e=>{
  if(t.id=='lang'){lang=lang=='he'?'en':'he';try{localStorage.setItem('kbd-lang',lang)}catch(e){}return render()}
  if(t.id=='back'){location.hash='home';return}
  const ds=t.dataset;
+ if(ds.g){location.hash='g-'+ds.g;return}
+ if(ds.home){location.hash='home';return}
+ if(ds.tr){st.metric=ds.tr;st.per=3;location.hash='trend';return}
  if(ds.go){if(ds.go=='day')st.day=lastWD();location.hash=ds.go;return}
  if(ds.mm){st.month=ds.mm;return render()}
  if(ds.dm){const l=mDates(ds.dm).filter(isWD);st.day=l[l.length-1]&&val(l[l.length-1],'ext')+val(l[l.length-1],'sh')>0?l[l.length-1]:lastWD();if(!st.day.startsWith(ds.dm))st.day=[...l].reverse().find(x=>val(x,'ext')>0)||l[0];return render()}
