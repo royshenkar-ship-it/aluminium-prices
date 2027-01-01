@@ -7,13 +7,13 @@ Sources: AL Circle daily newsletter, Light Metal Age "Aluminum Bulletin", Google
 Prints a JSON list of {date, src, title, url}. Only reads the local Apple Mail index (a copy), never changes mail.
 """
 import argparse, email, email.policy, html, json, os, re, shutil, sys
-from urllib.parse import unquote, urlparse, parse_qs, urlencode, urlunparse
+from urllib.parse import quote, unquote, urlparse, parse_qs, urlencode, urlunparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.expanduser('~/mnt/Claude/klil-tools'))
 import macdata  # Roy's tested mail reader: mail_root, copy_db, find_emlx, parse_day, loc
 
 SENDERS = {'newsletters@alcircle.com': 'AL Circle', 'lma@lightmetalage.com': 'Light Metal Age',
-           'googlealerts-noreply@google.com': 'Google Alert'}
+           'googlealerts-noreply@google.com': 'Google Alert', 'news@e.scmp.com': 'SCMP'}
 SKIP_SUBJ = re.compile(r'webinar|register|subscription|offer|greetings|message from our ceo|magazine|summit', re.I)
 
 
@@ -43,8 +43,13 @@ def slug_title(u):
     return t[:1].upper() + t[1:]
 
 
-def items(src, htm, txt):
+def items(src, htm, txt, subj=''):
     out = []
+    if src == 'SCMP':  # one story per mail: the subject is the headline, the first long link is the story
+        for u, t in anchors(htm):
+            if 'preferences' not in t.lower() and 'unsubscribe' not in t.lower():
+                return [(subj.strip(), u)]
+        return []
     if src == 'AL Circle':  # plain text: "Title… [ https://www.alcircle.com/news/...-122574?utm... ]"
         for t, u in re.findall(r'^([^\[\n]{20,}?)[ \t]*\[ (https://www\.alcircle\.com/news/[^\s\]]+) \]', txt, flags=re.M):
             u = clean_url(u)
@@ -92,6 +97,10 @@ def main():
                 continue
             p = macdata.find_emlx(root, url, int(rid))
             if not p:
+                if SENDERS[addr.lower()] == 'SCMP' and subj:  # body not downloaded (e.g. in Trash): headline from the subject
+                    seen_subj.add(key)
+                    res.append({'date': day, 'src': 'SCMP', 'title': subj.strip(),
+                                'url': 'https://www.scmp.com/search/' + quote(subj.strip())})
                 continue
             raw = open(p, 'rb').read()
             first, _, rest = raw.partition(b'\n')
@@ -111,7 +120,7 @@ def main():
                 continue
             seen_subj.add(key)
             src = SENDERS[addr.lower()]
-            for t, u in items(src, htm, txt):
+            for t, u in items(src, htm, txt, subj):
                 res.append({'date': day, 'src': src, 'title': t, 'url': u})
         json.dump(res, sys.stdout, ensure_ascii=False, indent=0)
     finally:

@@ -1,6 +1,20 @@
 {
 "rows": [
 {
+"date": "2027-01-01",
+"src": "SCMP",
+"title": "How Japan got 10 times more of a key rare earth than China says it exported",
+"url": "https://www.scmp.com/search/How%20Japan%20got%2010%20times%20more%20of%20a%20key%20rare%20earth%20than%20China%20says%20it%20exported",
+"s": 6
+},
+{
+"date": "2027-01-01",
+"src": "Google Alert",
+"title": "Year-End Review: 2026 Primary Aluminum Billets Industry Milestones [SMM Analysis]",
+"url": "https://news.metal.com/newscontent/KYE2JSMGEB5AGPJY3RUSHZZ46LI7Q5LEOGQT2YI-year-end-review-2026-primary-aluminum-billets-industry-milestones-smm-analysis",
+"s": 4
+},
+{
 "date": "2026-12-31",
 "src": "Google Alert",
 "title": "SMM Analysis: Year-End Review 2026 Aluminum Billet Industry Milestones",
@@ -208,6 +222,90 @@
 "src": "Google Alert",
 "title": "China Top 10 OEM Aluminum Extrusion Enclosure Brands - EIN News",
 "url": "https://www.einnews.com/pr_news/963115202/china-top-10-oem-aluminum-extrusion-enclosure-brands",
+"s": 6
+},
+{
+"date": "2026-12-16",
+"src": "SCMP",
+"title": "China could restrict rare earth exports if US passes new chip controls: analyst",
+"url": "https://www.scmp.com/search/China%20could%20restrict%20rare%20earth%20exports%20if%20US%20passes%20new%20chip%20controls%3A%20analyst",
+"s": 6
+},
+{
+"date": "2026-12-15",
+"src": "Google Alert",
+"title": "US aluminum scrap HTS codes: 9 reporting categories take effect from January 2027",
+"url": "https://www.alcircle.com/news/us-aluminum-scrap-hts-codes-9-reporting-categories-take-effect-from-january-2027-122358",
+"s": 4
+},
+{
+"date": "2026-12-14",
+"src": "Google Alert",
+"title": "LME widens action to calm squeezed aluminum market - MINING.COM",
+"url": "https://www.mining.com/web/lme-widens-action-to-calm-squeezed-aluminum-market/",
+"s": 7
+},
+{
+"date": "2026-12-12",
+"src": "Google Alert",
+"title": "LME aluminum market not functioning, execs say, after latest squeeze intervention",
+"url": "https://www.mining.com/web/lme-aluminum-market-not-functioning-execs-say-after-latest-squeeze-intervention/",
+"s": 7
+},
+{
+"date": "2026-12-12",
+"src": "Google Alert",
+"title": "Indonesia's China-Backed Aluminum Boom May Worsen a Coming Glut - Bloomberg",
+"url": "https://www.bloomberg.com/news/articles/2026-12-11/indonesia-s-china-backed-aluminum-boom-may-worsen-a-coming-glut",
+"s": 3
+},
+{
+"date": "2026-12-12",
+"src": "Google Alert",
+"title": "Century Aluminum's Oklahoma smelter could double US output: The $4 billion Inola project ...",
+"url": "https://www.alcircle.com/news/century-aluminum-s-oklahoma-smelter-could-double-us-output-the-4-billion-inola-project-moves-closer-to-fid-122327",
+"s": 3
+},
+{
+"date": "2026-12-10",
+"src": "Google Alert",
+"title": "LME Intervenes in Aluminum Market Again as Squeeze Escalates - Bloomberg.com",
+"url": "https://www.bloomberg.com/news/articles/2026-12-10/lme-intervenes-in-aluminum-market-again-as-squeeze-escalates",
+"s": 7
+},
+{
+"date": "2026-12-10",
+"src": "Google Alert",
+"title": "Aluminum Squeeze Escalates Again Even After LME Intervention - Bloomberg.com",
+"url": "https://www.bloomberg.com/news/articles/2026-12-10/aluminum-squeeze-escalates-again-even-after-lme-intervention",
+"s": 7
+},
+{
+"date": "2026-12-07",
+"src": "Google Alert",
+"title": "China Aluminum Ingot Inventory Rises for Third Week | Wisevoter",
+"url": "https://wisevoter.com/world/2026/12/07/china-aluminum-ingot-inventory-rises",
+"s": 8
+},
+{
+"date": "2026-12-04",
+"src": "Google Alert",
+"title": "Five Reputable Aluminum Pressure Cooker Manufacturers in China 2026 - EIN Presswire",
+"url": "https://www.einpresswire.com/article/960669478/five-reputable-aluminum-pressure-cooker-manufacturers-in-china-2026-advancing-quality-and-cooking-innovation",
+"s": 3
+},
+{
+"date": "2026-12-03",
+"src": "Google Alert",
+"title": "Aluminum Rises to $2,870 as LME Eases Squeeze | Wisevoter",
+"url": "https://wisevoter.com/world/2026/12/02/aluminum-futures-rise-after-13-month-low",
+"s": 7
+},
+{
+"date": "2026-12-03",
+"src": "SCMP",
+"title": "Why Chinese EV makers’ drive to cash in on Canada’s low tariffs has hit car sales snags",
+"url": "https://www.scmp.com/search/Why%20Chinese%20EV%20makers%E2%80%99%20drive%20to%20cash%20in%20on%20Canada%E2%80%99s%20low%20tariffs%20has%20hit%20car%20sales%20snags",
 "s": 6
 }
 ]

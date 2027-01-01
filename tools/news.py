@@ -20,6 +20,7 @@ FIX = {'lme': 'LME', 'eu': 'EU', 'us': 'US', 'uk': 'UK', 'cbam': 'CBAM', 'gcc': 
        'europe': 'Europe', 'europes': "Europe's", 'thailand': 'Thailand', 'germany': 'Germany', 'italy': 'Italy',
        'canada': 'Canada', 'australian': 'Australian', 'indonesia': 'Indonesia', 'vedanta': 'Vedanta', 'rusal': 'Rusal',
        'turkey': 'Turkey', 'africa': 'Africa', 'south': 'South', 'us': 'US', 'q1': 'Q1', 'q2': 'Q2', 'mt': 'Mt', 'kt': 'kt'}
+SCMP_KEEP = r'tariff|export control|export ban|export curb|rebate|trade truce|trade war|trade deal|trade talks|rare earth|metal|alumin|steel|smelter|overcapacity|anti.?dumping|sanction|critical mineral'
 GOLAN_BLOCK = r'scrap|billet|ingot|rotterdam|argus|taint'
 
 
@@ -36,6 +37,8 @@ def score(x):
         return -99
     if x['src'] == 'Google Alert' and 'alumin' not in t:
         return -99
+    if x['src'] == 'SCMP':  # general China news: only trade / metals items
+        return 6 if re.search(SCMP_KEEP, t) else -99
     s = 3 * len(re.findall(PLUS3, t)) + 2 * len(re.findall(PLUS2, t)) - 5 * len(re.findall(MINUS, t))
     return s + (1 if 'alumin' in t or '\bal\b' in t else 0)
 
