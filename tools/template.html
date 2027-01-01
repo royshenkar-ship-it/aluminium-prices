@@ -135,8 +135,15 @@ button{cursor:pointer}
 h4.sec{font-size:20px;margin:26px 0 8px;letter-spacing:-.01em}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
 .srow .mut{font-size:14px}
+.srow a{color:inherit;text-decoration:none}.srow a:active{opacity:.6}
+.ctr{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 12px}
+.ctr h3{margin:0 0 2px;font-size:19px}.ctr .mut{font-size:14px}
+.ctr .big2{font-size:26px;font-weight:800;margin:8px 0 2px}
+.ctr .alarm{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(192,19,47,.09);color:var(--red);font-weight:700;font-size:16px}
+.ctr .ok{margin-top:10px;font-size:15px;color:var(--grn)}
 .srow>div:first-child{flex:1}
 .srow>div:last-child{flex:none;font-size:16px}
+.srow>div:only-child{flex:1 1 auto;min-width:0;font-size:17px;overflow-wrap:anywhere}
 .flab{display:block;font-size:15px;font-weight:600;color:var(--mut);margin:16px 0 6px}
 input.sel{direction:ltr;text-align:start}
 .sel{width:100%;height:60px;border:2px solid var(--line);border-radius:16px;background:var(--card);font-size:19px;font-weight:600;padding:0 16px}
@@ -167,6 +174,9 @@ footer{margin-top:32px;font-size:14px;color:var(--mut);border-top:1px solid var(
   <div class="top"><button class="back" data-go="" data-t="back">← Back</button><h2 data-t="mkt">Market today</h2></div>
   <div class="mkt" id="mktl"></div>
   <p class="note" data-t="mktNote">Facts from the latest prices, written automatically. Not advice.</p>
+  <h4 class="sec" data-t="newsT">Headlines</h4>
+  <div id="newsl"></div>
+  <p class="note" data-t="newsNote">Picked automatically from aluminium industry newsletters. Tap a headline to read it.</p>
 </section>
 
 <section class="view" id="v-charts" hidden>
@@ -204,6 +214,8 @@ footer{margin-top:32px;font-size:14px;color:var(--mut);border-top:1px solid var(
   <p class="warn" data-t="warn">Argus data - Klil internal use only. Do not forward.</p>
   <p class="note" id="premnote" style="margin:0 0 6px"></p>
   <div class="scroll"><table id="premt"></table></div>
+  <h4 class="sec" data-t="ctrT">Our contracts vs market</h4>
+  <div id="ctrb"></div>
   <h4 class="sec" data-t="trendT">Billet all-in Rotterdam vs LME cash</h4>
   <div class="fig"><svg id="bchart" role="img" aria-label="Billet all-in chart"></svg><div class="tip" id="btip"></div></div>
   <div class="legend" id="bleg"></div>
@@ -223,6 +235,8 @@ footer{margin-top:32px;font-size:14px;color:var(--mut);border-top:1px solid var(
   <p class="warn" data-t="warn">Argus data - Klil internal use only. Do not forward.</p>
   <article class="card int"><div class="hd"><h3 data-t="scrapNow">Scrap price this month</h3><span class="when" id="smon"></span></div><div class="who" data-t="scrapWho">6000 series</div>
     <div class="val num" id="sval"></div><div class="sub" id="ssub"></div></article>
+  <h4 class="sec" data-t="ctrS">Our scrap contract</h4>
+  <div id="ctrs"></div>
   <label class="flab" for="sbase" data-t="sBase">LME base</label>
   <select class="sel" id="sbase"></select>
   <label class="flab" for="snum" data-t="sBaseIn">Starting number</label>
@@ -253,7 +267,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
 // ---------- words, English and Hebrew ----------
-const W={en:{title:'Aluminium prices',perT:'Per tonne',perKg:'Per kg',back:'← Back',mkt:'Market today',charts:'Charts',avg:'Averages',spread:'China vs LME',daily:'Daily prices',help:'How to read this',more:'Show 30 more days',
+const W={en:{title:'Aluminium prices',perT:'Per tonne',perKg:'Per kg',back:'← Back',mkt:'Market today',charts:'Charts',avg:'Averages',spread:'China vs LME',daily:'Daily prices',help:'How to read this',more:'Show 30 more days',newsT:'Headlines',newsNote:'Picked automatically from aluminium industry newsletters. Tap a headline to read it.',noNews:'No headlines stored yet.',
   lmeCash:'LME cash',lme3:'LME 3-month',lmeWho:'London Metal Exchange',tap3:'⇄ Tap for 3-month',tapCash:'⇄ Tap for cash',m3:'3-month',cash:'Cash',backw:'Backwardation',tapAmt:'tap for amount',avg5:'5-day average',
   shfeWho:'Shanghai futures · incl. 13% VAT',noVat:'Without VAT',contract:'Contract',spot:'China spot',spotWho:'Changjiang A00 · incl. 13% VAT',premSHFE:'Premium over SHFE',
   vs:'vs',week:'Week',month:'Month',old:'not updated',fx:'Exchange rate · prices in',USD:'US dollars',ILS:'Shekels',CNY:'Yuan',tapCur:'⇄ Tap: $ → ₪ → ¥',
@@ -276,9 +290,10 @@ const W={en:{title:'Aluminium prices',perT:'Per tonne',perKg:'Per kg',back:'← 
   sNum:'Quarter number',sNumNote:(q,ref,a,b,base)=>`${q}: ${base>=0?'+':''}${base} + change in duty-paid ingot premium (average of ${ref} vs September 2026: ${a} → ${b})`,sBaseIn:'Starting number (September 2026)',
   sTable:'By sale month',sMonth:'Month',sLme:'LME base',sNumS:'Number',sPrice:'Scrap',sNext:(q,v,n,ref)=>`Next quarter (${q}) number so far: ${v} - based on ${n} Argus week${n===1?'':'s'} of ${ref}. Final once the month is over.`,
   sArg:'Argus scrap prices (reference)',sEu:'Europe, delivered to smelter',sUs:'USA, delivered',sPerLb:'per lb',sVsLme:'vs LME cash',sOfLme:'of LME',sNoFx:'No EUR/USD rate stored - shown in euros',sNoArg:'No Argus scrap prices stored yet.',
+  ctrT:'Our contracts vs market',ctrS:'Our scrap contract',cPrem:'Premium over LME',cVs:'vs Argus',cBelow:'below',cAbove:'above',cAllIn:'All-in estimate',cAtLme:(d)=>`at LME cash ${d}`,cMonthAvg:(m,n)=>`LME average ${m} so far (${n} day${n===1?'':'s'})`,cNoLme:m=>`No LME prices for ${m} yet`,cOut:'This month is outside the contract period',cBack:(b,min)=>`Backwardation now $${b} - below the $${min} in the contract. Pricing basis to be reviewed with the buyer.`,cBackOk:(b,min)=>`Backwardation $${b} - above the $${min} in the contract.`,cPay:'Payment',cBasis:'Delivery',cMonthP:'Month premium',cNone:'No contracts stored.',cSig:(p,b,min)=>`${p}: backwardation $${b} is below the $${min} in the scrap contract - pricing basis to be reviewed.`,
   sNote:'Scrap is sold on the average LME cash of the previous month plus the quarter number. The number moves each quarter by the change in the Argus duty-paid ingot premium (P1020 Rotterdam). Change the base or the starting number to test a deal.',/*/INT*/
   },
- he:{title:'מחירי אלומיניום',perT:'לטון',perKg:'לק"ג',back:'חזרה →',mkt:'תמונת שוק',charts:'גרפים',avg:'ממוצעים',spread:'סין מול LME',daily:'מחירים יומיים',help:'איך לקרוא',more:'הצג 30 ימים נוספים',
+ he:{title:'מחירי אלומיניום',perT:'לטון',perKg:'לק"ג',back:'חזרה →',mkt:'תמונת שוק',charts:'גרפים',avg:'ממוצעים',spread:'סין מול LME',daily:'מחירים יומיים',help:'איך לקרוא',more:'הצג 30 ימים נוספים',newsT:'כותרות',newsNote:'נבחרו אוטומטית מניוזלטרים של תעשיית האלומיניום. הקש על כותרת כדי לקרוא.',noNews:'עדיין אין כותרות שמורות.',
   lmeCash:'LME מזומן',lme3:'LME 3 חודשים',lmeWho:'בורסת המתכות של לונדון',tap3:'⇄ הקש ל-3 חודשים',tapCash:'⇄ הקש למזומן',m3:'3 חודשים',cash:'מזומן',backw:'בקוורדיישן',tapAmt:'הקש לסכום',avg5:'ממוצע 5 ימים',
   shfeWho:'חוזים עתידיים שנגחאי · כולל 13% מע"מ',noVat:'ללא מע"מ',contract:'חוזה',spot:'ספוט סין',spotWho:'Changjiang A00 · כולל 13% מע"מ',premSHFE:'פרמיה מעל SHFE',
   vs:'לעומת',week:'שבוע',month:'חודש',old:'לא עודכן',fx:'שער חליפין · מחירים ב',USD:'דולרים',ILS:'שקלים',CNY:'יואן',tapCur:'⇄ הקש להחלפת מטבע',
@@ -301,6 +316,7 @@ const W={en:{title:'Aluminium prices',perT:'Per tonne',perKg:'Per kg',back:'← 
   sNum:'מספר רבעוני',sNumNote:(q,ref,a,b,base)=>`${q}: ${base>=0?'+':''}${base} + שינוי בפרמיית מטילים כולל מכס (ממוצע ${ref} מול ספטמבר 2026: ${a} ← ${b})`,sBaseIn:'מספר התחלתי (ספטמבר 2026)',
   sTable:'לפי חודש מכירה',sMonth:'חודש',sLme:'בסיס LME',sNumS:'מספר',sPrice:'גרוטאות',sNext:(q,v,n,ref)=>`המספר לרבעון הבא (${q}) עד עכשיו: ${v} - לפי ${n} שבועות Argus של ${ref}. סופי בסוף החודש.`,
   sArg:'מחירי גרוטאות Argus (לייחוס)',sEu:'אירופה, מסופק להתכה',sUs:'ארה"ב, מסופק',sPerLb:'לליברה',sVsLme:'מול LME מזומן',sOfLme:'מ-LME',sNoFx:'אין שער יורו/דולר שמור - מוצג ביורו',sNoArg:'עדיין אין מחירי גרוטאות Argus שמורים.',
+  ctrT:'החוזים שלנו מול השוק',ctrS:'חוזה הגרוטאות שלנו',cPrem:'פרמיה מעל LME',cVs:'מול Argus',cBelow:'מתחת',cAbove:'מעל',cAllIn:'הערכת מחיר כולל',cAtLme:(d)=>`לפי LME מזומן ${d}`,cMonthAvg:(m,n)=>`ממוצע LME ${m} עד היום (${n} ימים)`,cNoLme:m=>`עדיין אין מחירי LME ל${m}`,cOut:'החודש מחוץ לתקופת החוזה',cBack:(b,min)=>`הבקוורדיישן עכשיו $${b} - מתחת ל-$${min} שבחוזה. יש לסכם מחדש את בסיס התמחור עם הקונה.`,cBackOk:(b,min)=>`בקוורדיישן $${b} - מעל ה-$${min} שבחוזה.`,cPay:'תשלום',cBasis:'אספקה',cMonthP:'פרמיית החודש',cNone:'אין חוזים שמורים.',cSig:(p,b,min)=>`${p}: בקוורדיישן $${b} מתחת ל-$${min} שבחוזה הגרוטאות - יש לסכם מחדש את בסיס התמחור.`,
   sNote:'גרוטאות נמכרות לפי ממוצע LME מזומן של החודש הקודם בתוספת המספר הרבעוני. המספר זז כל רבעון לפי השינוי בפרמיית המטילים כולל מכס של Argus (P1020 רוטרדם). אפשר לשנות את הבסיס או את המספר ההתחלתי כדי לבדוק עסקה.',/*/INT*/
   }};
 const MONS={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],he:['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳']};
@@ -473,6 +489,8 @@ function start(D){
     const H={London:he?'לונדון':'London',China:he?'סין':'China',FX:he?'מטבע':'Currency'};
     /*INT*/H.Billet=he?'בילט':'Billet';/*/INT*/
     $('#mktl').innerHTML=S.map(([k,p])=>`<section><h3>${H[k]}</h3><p>${p}</p></section>`).join('');
+    const N=(D.news||[]).slice(0,15);
+    $('#newsl').innerHTML=N.length?N.map(x=>`<div class="srow"><div><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b></a><div class="mut">${esc(x.src)} · ${esc(dS(x.date))}</div></div></div>`).join(''):`<p class="mut">${t('noNews')}</p>`;
   }
 
   // ---------- line chart ----------
@@ -583,6 +601,7 @@ function start(D){
   function prem(){
     const P=D.prem,L=P[P.length-1],Q=P[P.length-2],o=rateAt(L.date),lme=lastOf(x=>x.lme);
     $('#premnote').textContent=t('premNote')(dL(L.date),lme?dS(lme.o.d):'-');
+    $('#ctrb').innerHTML=ctrBillet();
     $('#premt').innerHTML=`<thead><tr><th>${t('premOf')}</th><th>${t('range')}</th><th>${t('change')}</th><th>${t('allInS')}</th></tr></thead><tbody>`+PKEYS.map((k,i)=>{
       const lo=L[k+'_low'],hi=L[k+'_high'],m=(lo+hi)/2,pm=Q?(Q[k+'_low']+Q[k+'_high'])/2:null,d=pm==null?null:m-pm;
       return `<tr><td>${t('pk')[i]}</td><td class="num"><b>${esc(money(conv(lo,o)))}-${esc(nf(conv(hi,o)))}</b></td><td class="num ${d>0?'up':d<0?'dn':'mut'}">${d==null?'-':d===0?t('noChg'):esc(signed(conv(d,o)))}</td><td class="num">${lme?esc(money(conv(lme.o.lme+m,lme.o))):'-'}</td></tr>`}).join('')+'</tbody>';
@@ -594,6 +613,35 @@ function start(D){
     const ser=PKEYS.map((k,i)=>({n:t('pk')[i],c:C[i],get:r=>conv((r[k+'_low']+r[k+'_high'])/2,rateAt(r.d))}));
     $('#pleg').innerHTML=ser.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('');
     premDraw=lineChart($('#pchart'),$('#ptip'),rows,ser,v=>money(v));
+  }
+  // ---------- our contracts (internal) ----------
+  const CTR=()=>D.contracts||[];
+  const mKey=()=>{const d=new Date(Date.now()+2*3600e3);return d.toISOString().slice(0,7)};
+  function ctrBillet(){
+    const P=D.prem,L=P[P.length-1],o=rateAt(L.date),Ll=lastOf(x=>x.lme);
+    const arg=[['billet_it',lang==='he'?'בילט איטליה':'billet Italy'],['billet_rdam',lang==='he'?'בילט רוטרדם':'billet Rotterdam']];
+    const C=CTR().filter(c=>c.kind==='billet');
+    return C.length?C.map(c=>{
+      const vs=arg.map(([k,nm])=>{const m=(L[k+'_low']+L[k+'_high'])/2,d=c.premium-m;return `<div class="mut">${t('cVs')} ${esc(nm)} ${esc(money(conv(L[k+'_low'],o)))}-${esc(nf(conv(L[k+'_high'],o)))} (${esc(dS(L.date))}): <b class="num ${d<0?'dn':'up'}">${esc(money(conv(Math.abs(d),o)))} ${t(d<0?'cBelow':'cAbove')}</b></div>`}).join('');
+      const mm=lmeM(c.period),base=nn(mm)?mm:(Ll?Ll.o.lme:null),bl=nn(mm)?t('cMonthAvg')(mName(c.period),days.filter(x=>x.d.startsWith(c.period)&&nn(x.lme)).length):(Ll?t('cAtLme')(dS(Ll.o.d)):'');
+      return `<div class="ctr"><h3>${esc(c.party)}</h3><div class="mut">${esc(c.product)} · ${esc(c.qty)} · ${esc(c.basis)} · ${esc(c.periodText||c.period)}</div>
+        <div class="big2 num">${esc(money(conv(c.premium,o)))}</div><div class="mut">${t('cPrem')} · ${esc(c.lme)}</div>${vs}
+        ${nn(base)?`<div class="mut" style="margin-top:6px">${t('cAllIn')}: <b class="num">${esc(money(conv(base+c.premium,o)))}</b> (${esc(bl)})</div>`:''}
+        <div class="mut" style="margin-top:6px">${t('cPay')}: ${esc(c.pay)}${c.note?' · '+esc(c.note):''} · ${esc(dS(c.date))} ${esc(c.date.slice(0,4))}</div></div>`}).join(''):`<p class="mut">${t('cNone')}</p>`;
+  }
+  function ctrScrap(){
+    const C=CTR().filter(c=>c.kind==='scrap'),Ll=lastOf(x=>x.lme),M=mKey();
+    return C.length?C.map(c=>{
+      const ms=Object.keys(c.premiumByMonth).sort(),inP=ms.includes(M),o=Ll?Ll.o:null;
+      const rows=ms.map(m=>{const a=lmeM(m),p=c.premiumByMonth[m];return `<tr${m===M?' style="font-weight:800"':''}><td>${esc(MONS[lang][+m.slice(5,7)-1])} ${m.slice(2,4)}</td><td class="num">${esc(money(conv(p,o)))}</td><td class="num">${nn(a)?esc(money(conv(a,o))):'-'}</td><td class="num">${nn(a)?'<b>'+esc(money(conv(a+p,o)))+'</b>':'-'}</td></tr>`}).join('');
+      const a=lmeM(M),n=days.filter(x=>x.d.startsWith(M)&&nn(x.lme)).length;
+      const Lb=lastOf(x=>x.back),b=Lb?Lb.o.back:null;
+      const al=nn(b)&&c.backMin!=null?(b<c.backMin?`<div class="alarm">${esc(t('cBack')(n0(b),c.backMin))} (${esc(dS(Lb.o.d))})</div>`:`<div class="ok">${esc(t('cBackOk')(n0(b),c.backMin))} (${esc(dS(Lb.o.d))})</div>`):'';
+      return `<div class="ctr"><h3>${esc(c.party)}</h3><div class="mut">${esc(c.product)} · ${esc(c.basis)} · ${esc(c.periodText||'')}</div>
+        ${inP?`<div class="big2 num">${nn(a)?esc(money(conv(a+c.premiumByMonth[M],o))):esc('LME + '+money(conv(c.premiumByMonth[M],o)))}</div><div class="mut">${t('cMonthP')} ${esc(mName(M))}: <b class="num">${esc(money(conv(c.premiumByMonth[M],o)))}</b> · ${esc(nn(a)?t('cMonthAvg')(mName(M),n):t('cNoLme')(mName(M)))}</div>`:`<div class="mut" style="margin:8px 0">${t('cOut')}</div>`}
+        <div class="mut">${esc(c.lme)}</div>${al}
+        <div class="scroll" style="margin-top:10px"><table><thead><tr><th>${t('sMonth')}</th><th>${t('cPrem')}</th><th>${t('sLme')}</th><th>${t('sPrice')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="mut" style="margin-top:6px">${t('cPay')}: ${esc(c.pay)}${c.note?' · '+esc(c.note):''} · ${esc(dS(c.date))} ${esc(c.date.slice(0,4))}</div></div>`}).join(''):`<p class="mut">${t('cNone')}</p>`;
   }
   // ---------- extrusion scrap (internal) ----------
   // price for sale month M = LME base + quarter number; number = start + (duty-paid ingot premium average of the
@@ -611,6 +659,7 @@ function start(D){
     const last=days[days.length-1],M=last.d.slice(0,7),rt=last,Ll=lastOf(o=>o.lme);
     const base=mode==='m1'?lmeM(prevM(M)):mode==='m'?lmeM(M):(Ll?Ll.o.lme:null),n=num(M),price=nn(base)&&nn(n)?base+n:null;
     $('#smon').textContent=mName(M)+' '+M.slice(0,4);
+    $('#ctrs').innerHTML=ctrScrap();
     $('#sval').textContent=money(conv(price,rt));
     const k=cur==='CNY'?'USD':cur,per=k==='USD'?'$':'₪';
     $('#ssub').innerHTML=rowsHtml([['LME · '+t(mode==='m1'?'sM1':mode==='m'?'sM':'sToday'),money(conv(base,rt))],[t('sNum')+' '+qName(M),signed(conv(n,rt))]]);
@@ -645,6 +694,7 @@ function start(D){
     const C=lastOf(o=>o.cjp);if(C){const v=C.o.cj-C.o.shfe;out.push([v>0?A:G,he?`ספוט סין ¥${n0(Math.abs(v))} ${v>=0?'מעל ':'מתחת ל'}חוזי SHFE (${dS(C.o.d)}).`:`China spot is ¥${n0(Math.abs(v))} ${v>=0?'over':'under'} SHFE futures (${dS(C.o.d)}).`])}
     const P=D.prem,Lp=P[P.length-1],Qp=P[P.length-2];
     if(Qp){const d=(Lp.billet_rdam_low+Lp.billet_rdam_high-Qp.billet_rdam_low-Qp.billet_rdam_high)/2;out.push([d<0?G:d>0?R:A,he?`פרמיית בילט רוטרדם ${d===0?'ללא שינוי':(d<0?'ירדה':'עלתה')+' $'+n0(Math.abs(d))}: $${n0(Lp.billet_rdam_low)}-${n0(Lp.billet_rdam_high)} (Argus, ${dS(Lp.date)}).`:`Billet premium Rotterdam ${d===0?'unchanged':(d<0?'down':'up')+' $'+n0(Math.abs(d))} at $${n0(Lp.billet_rdam_low)}-${n0(Lp.billet_rdam_high)} (Argus, ${dS(Lp.date)}).`])}
+    {const Lb=lastOf(x=>x.back);if(Lb)for(const c of CTR().filter(c=>c.kind==='scrap'&&c.backMin!=null&&Object.keys(c.premiumByMonth).includes(mKey())))if(Lb.o.back<c.backMin)out.push([R,t('cSig')(c.party,n0(Lb.o.back),c.backMin)])}
     const sp=days.filter(o=>nn(o.spr)).slice(-20);if(sp.length>5){const a=sp.reduce((s,o)=>s+o.spr,0)/sp.length,l=sp[sp.length-1].spr;out.push([A,he?`פער סין מול LME (כולל מע"מ) ${sgn(l,'$')}; ממוצע 20 ימים ${sgn(a,'$')}.`:`China vs LME gap (incl. VAT) ${sgn(l,'$')}; 20-day average ${sgn(a,'$')}.`])}
     $('#sigl').innerHTML=out.map(([c,x])=>`<li><span class="dot" style="background:${c}"></span><span>${esc(x)}</span></li>`).join('');
   }
